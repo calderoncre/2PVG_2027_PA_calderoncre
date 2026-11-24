@@ -363,10 +363,20 @@ namespace blackjack
         }
     }
 
+    void EsatView::printTotalChipsAmount(const ITable& table) const
+    {
+        for(int i = 0; i < table.seatCount(); i ++)
+        {
+            std::string total_fichas = std::to_string(table.chips(i));
+            esat::DrawSetFillColor(125,125,255,255);
+            esat::DrawText(spot_pos[i].x, spot_pos[i].y + 220.0f, total_fichas.c_str());
+        }
+    }
+
     void EsatView::setEsatText()
     {
         esat::DrawSetTextSize(20.0f);
-        esat::DrawSetTextFont("src/fonts/mi_fuente2.ttf");
+        esat::DrawSetTextFont("src/fonts/Nabla/Nabla.ttf");
     }
 
     void EsatView::LoadSprites()
@@ -420,8 +430,7 @@ namespace blackjack
         const char *suit_folders[] = {"Club", "Diamond", "Heart", "Spade"};
         const char *suit_names[] = {"treboles", "diamantes", "corazones", "picas"};
 
-        const std::string base =
-            "src/game/sprites/nuevo/PixelPlebes_Complete/"
+        const std::string base = "src/game/sprites/nuevo/PixelPlebes_Complete/"
             "PixelPlebes_Complete/Plebes_Update002-ANIMS/V1/Animations/";
 
         for (int rank = 0; rank < 4; ++rank)
@@ -469,8 +478,7 @@ namespace blackjack
         }
         //! EXPLOSION
         // Usamos la posición 3, después de los tres fireworks.
-        sprite_sheet[3] = esat::SpriteFromFile(
-            "src/game/sprites/explosion/explosion.png");
+        sprite_sheet[3] = esat::SpriteFromFile("src/game/sprites/explosion/explosion.png");
         assert(sprite_sheet[3] != nullptr && "Error cargando explosion");
         for (int row = 0; row < 3; ++row)
         {
@@ -642,6 +650,7 @@ namespace blackjack
     }
     void EsatView::draw(const ITable &table)
     {
+        
         for (int seat = 0; seat < table.seatCount(); seat++)
         {
             for (int n_hand = 0; n_hand < table.handCount(seat); n_hand++)
@@ -689,6 +698,7 @@ namespace blackjack
             if(fireworks_active[i])
                 drawFireworks(i);
         }
+        printTotalChipsAmount(table);
     }
     bool EsatView::busy() const
     {

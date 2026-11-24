@@ -85,7 +85,6 @@ namespace blackjack
         bool puede_repartir;
         float win_width;
         float win_height;
-        // juego
         int turn;
         Move action_Selected;
 
@@ -113,6 +112,7 @@ namespace blackjack
         void printHandSumatory(const ITable &table) const;
         void drawAnimationOnce(const esat::SpriteHandle *frames, float x, float y, double start_time);
         void drawFireworks(int seat);
+        void printTotalChipsAmount(const ITable& table) const;
     };
 }
 

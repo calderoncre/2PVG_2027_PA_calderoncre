@@ -299,12 +299,14 @@ namespace blackjack
         }
         return false;
     }
+
     void BlackjackModel::avanzarTurno()
     {
         assert(turno >= 0 && turno <= 7 && "turno fuera de rango");
         hand_count = 0;
         ++turno;
     }
+
     bool BlackjackModel::avanzarMano(int seat)
     {
         // si existe mano posible para avanzar
@@ -334,21 +336,20 @@ namespace blackjack
 
     void BlackjackModel::startHand(int seat, int hand)
     {
-        // 1 Acceder al jugador y a su mano
+        //1 acceder al jugador y a su mano
         const HandState &mano = this->hand(seat, hand);
 
-        // 2 Comprobar si la mano procede de un split
+        //2 comprobar si la mano procede de un split
         //    y necesita su segunda carta
         if (mano.from_split && static_cast<int>(mano.cards.size()) < 2)
         {
             // 3 si la necesita
-            //    - Extraer una carta de pile_deck
-            //    - Añadirla a la mano
+            //    extraer carta de pile_deck
+            //    añadir carta a la mano del jugador
             Card card = extractLastCard(pile_deck);
             addCardtoPlayer(card, seat, hand);
         }
-        // 4 Comprobar si la mano debe finalizar
-        //    según las reglas
+        // 4 comprobar si la mano debe finalizar
         HandState actualizada = this->hand(seat, hand);
         seats[seat].hand[hand].state.finished =
             model_rules.endsTurn(actualizada);
