@@ -104,9 +104,9 @@ namespace blackjack
         if (model_rules.openingDealerCard(vuelta) == OpeningCard::None)
             return;
         if (model_rules.openingDealerCard(vuelta) == OpeningCard::FaceDown)
-            up_dcards.push_back(card);
-        else if (model_rules.openingDealerCard(vuelta) == OpeningCard::FaceUp)
             hidden_dcards.push_back(card);
+        else if (model_rules.openingDealerCard(vuelta) == OpeningCard::FaceUp)
+            up_dcards.push_back(card);
     }
 
     bool BlackjackModel::getMarcarCorte() const
@@ -320,8 +320,20 @@ namespace blackjack
 
     bool BlackjackModel::insuranceOffered(int seat) const
     {
-        // si cae un as ofrecemos insurance
-        return true;
+        if (seat < 0 || seat >= seatCount())
+            return false;
+        // consulta las reglas y comprueba que ese puesto participa y tiene fichas suficientes
+        if (!model_rules.offersInsurance(up_dcards))
+            return false;
+        // no participa
+        if (handCount(seat) == 0)
+            return false;
+        HandState mano = this->hand(seat, 0);
+        int coste_seguro = mano.stake / 2; // conservar al menos la mirad de lo apostado
+
+        return seats[seat].chips >= coste_seguro;
+
+        //! negro gordo
     }
 
     void BlackjackModel::takeInsurance(int seat)
@@ -336,11 +348,11 @@ namespace blackjack
 
     void BlackjackModel::startHand(int seat, int hand)
     {
-        //1 acceder al jugador y a su mano
+        // 1 acceder al jugador y a su mano
         const HandState &mano = this->hand(seat, hand);
 
-        //2 comprobar si la mano procede de un split
-        //    y necesita su segunda carta
+        // 2 comprobar si la mano procede de un split
+        //     y necesita su segunda carta
         if (mano.from_split && static_cast<int>(mano.cards.size()) < 2)
         {
             // 3 si la necesita

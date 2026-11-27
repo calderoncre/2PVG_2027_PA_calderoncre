@@ -17,7 +17,10 @@ OpeningCard GameRules::openingDealerCard(int index) const
         return OpeningCard::None;
 }
 
-bool GameRules::offersInsurance(std::span<const Card> dealer_up) const { return false; }
+bool GameRules::offersInsurance(std::span<const Card> dealer_up) const
+{
+    return (dealer_up[0].rank == Rank::Ace);
+}
 
 bool GameRules::dealerPeeks(std::span<const Card> dealer_up) const { return false; }
 
@@ -50,7 +53,6 @@ bool GameRules::isAllowed(const HandState &hand, int chips, int hand_count, Acti
 
 BuyRange GameRules::buyRange(const HandState &hand, int chips,
                              int min_bet) const { return {}; }
-
 
 bool GameRules::endsTurn(const HandState &hand) const
 {

@@ -25,12 +25,13 @@ namespace blackjack
         EsatView vista;
         Game_Phases showing_phase = Game_Phases::APUESTAS;
         double inicio_espera = 0.0;
+        int player_insurance_asked;
 
         int mano_iniciada;
 
     public:
         void update();
-        Controller() : mano_iniciada{false}
+        Controller() : mano_iniciada{false}, player_insurance_asked{0}
         {
         }
     };

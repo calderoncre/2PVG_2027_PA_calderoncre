@@ -17,6 +17,8 @@ namespace blackjack
     {
         int chips;
         std::vector<HandData> hand;
+        int apuesta_seguro;
+        int resultado_seguro;
     };
 
     class BlackjackModel : public IModel

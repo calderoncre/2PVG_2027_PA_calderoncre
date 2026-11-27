@@ -12,7 +12,9 @@ namespace blackjack
     class EsatView : public blackjack::IView
     {
     public:
-        EsatView() : selected_chip{-1}, selected_player_spot{-1}, puede_repartir{false}, turn{0}, action_Selected{Action::None}
+        EsatView() : selected_chip{-1}, selected_player_spot{-1}, puede_repartir{false}, turn{0},
+                     action_Selected{Action::None}, backside_card_sprite{nullptr}, background_card_sprite{nullptr},
+                     popup_panel{nullptr}, in_insurance_menu{true}
         {
             setEsatText();
             LoadSprites();
@@ -26,6 +28,8 @@ namespace blackjack
                     win_width - 650.0f + i * 150.0f,
                     win_height - 120.0f};
             }
+            button_pos[5] = {win_width / 2 - 200, win_height / 2 + 40};
+            button_pos[6] = {win_width / 2 + 60, win_height / 2 + 40};
             for (int i = 0; i < 7; i++)
             {
                 explosion_start[i] = 0.0f;
@@ -68,7 +72,7 @@ namespace blackjack
         esat::SpriteHandle card_sprites[kRankCount][kSuitCount]{};
         esat::SpriteHandle card_animations[4][4]{};
         esat::SpriteHandle card_animation_frames[4][4][8]{};
-        esat::SpriteHandle button_sprites[5]{};
+        esat::SpriteHandle button_sprites[7]{};
         esat::SpriteHandle chips_sprites[n_chips_types]{};
 
         esat::SpriteHandle sprites_fireworks[3][9]{};
@@ -77,9 +81,11 @@ namespace blackjack
 
         esat::SpriteHandle backside_card_sprite = nullptr;
         esat::SpriteHandle background_card_sprite = nullptr;
+        esat::SpriteHandle popup_panel = nullptr;
+
         esat::SpriteHandle chip_stack_sprite = nullptr;
         esat::Vec2 spot_pos[7]{};
-        esat::Vec2 button_pos[4]{};
+        esat::Vec2 button_pos[7]{};
         int selected_chip;        // -1 ninguna
         int selected_player_spot; // -1 ninguno
         bool puede_repartir;
@@ -87,11 +93,12 @@ namespace blackjack
         float win_height;
         int turn;
         Move action_Selected;
+        bool in_insurance_menu;
 
         double explosion_start[7] = {};
         bool explosion_active[7] = {};
-        bool fireworks_active[7]={};
-        double fireworks_start[7]={};
+        bool fireworks_active[7] = {};
+        double fireworks_start[7] = {};
 
         void LoadSprites();
         void ReleaseSprites();
@@ -105,6 +112,7 @@ namespace blackjack
         const char *suit_to_char(blackjack::Suit suit) const;
         void setEsatText();
         Move getInputReturnMove();
+        Answer getInputReturnAnswer();
 
         esat::SpriteHandle getSpriteFromCard(Card card);
         void drawFloatingCard(esat::SpriteHandle sprite, float x, float y, float phase) const;
@@ -112,7 +120,9 @@ namespace blackjack
         void printHandSumatory(const ITable &table) const;
         void drawAnimationOnce(const esat::SpriteHandle *frames, float x, float y, double start_time);
         void drawFireworks(int seat);
-        void printTotalChipsAmount(const ITable& table) const;
+        void printTotalChipsAmount(const ITable &table) const;
+        void drawInsurancePanel() const;
+        void DrawMyText(esat::Vec2 pos, float size, const char *text, int r, int g, int b) const;
     };
 }
 

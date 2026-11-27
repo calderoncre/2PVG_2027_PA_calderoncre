@@ -46,26 +46,56 @@ namespace blackjack
             spot_pos[i] = tmp[i];
     }
     void EsatView::drawFireworks(int seat)
-    {   
+    {
         const double transcurrido = esat::Time() - fireworks_start[seat];
-        const double delays[3]= {0.0, 280.0, 550.0};
-        const esat::Vec2 offsets[3] = {{-120.0f,-210.0f}, {20.0f, -125.0f}, {110.0f,0-160.0f}};
+        const double delays[3] = {0.0, 280.0, 550.0};
+        const esat::Vec2 offsets[3] = {{-120.0f, -210.0f}, {20.0f, -125.0f}, {110.0f, 0 - 160.0f}};
         for (int i = 0; i < 3; i++)
         {
             double tiempo_animacion = transcurrido - delays[i];
-            if(tiempo_animacion < 0.0 || tiempo_animacion > 900.0)
+            if (tiempo_animacion < 0.0 || tiempo_animacion > 900.0)
                 continue;
             int frame = static_cast<int>(tiempo_animacion / 100.0);
             float x = spot_pos[seat].x + offsets[i].x;
             float y = spot_pos[seat].y + offsets[i].y;
-            esat::DrawSprite(sprites_fireworks[i][frame],x,y);
+            esat::DrawSprite(sprites_fireworks[i][frame], x, y);
         }
         if (transcurrido >= 1450.0)
             fireworks_active[seat] = false;
     }
+
     void EsatView::updateJUEGO()
     {
-        action_Selected = getInputReturnMove();
+        if (in_insurance_menu)
+        {
+            Answer current_answer = getInputReturnAnswer();
+            if (current_answer != Answer::None)
+                in_insurance_menu = false;
+        }
+        else
+            action_Selected = getInputReturnMove();
+    }
+
+    Answer EsatView::getInputReturnAnswer()
+    {
+        const bool click = esat::MouseButtonDown(0);
+        Answer current_answer;
+        current_answer = Answer::None;
+        // TODO button Yes
+        if (isMouseInsideRect(button_pos[5], 140, 58) && click)
+        {
+            current_answer = Answer::Yes;
+            printf("boton yes!\n");
+            return current_answer;
+        }
+        if (isMouseInsideRect(button_pos[6], 140, 58) && click)
+        {
+            current_answer = Answer::No;
+            printf("boton no!\n");
+            return current_answer;
+        }
+
+        return current_answer;
     }
     Move EsatView::getInputReturnMove()
     {
@@ -170,7 +200,7 @@ namespace blackjack
         }
 
         drawChipStacks(bets);
-    }  
+    }
 
     void EsatView::printREPARTOS(const ITable &table) const
     {
@@ -198,9 +228,8 @@ namespace blackjack
         {
             drawFloatingCard(button_sprites[i], button_pos[i].x, button_pos[i].y, button_pos[i].x * 0.2f + button_pos[i].y * 0.3f);
         }
-        //! Imprimir suma total de cartas de cada jugador
     }
-    
+
     void EsatView::printHandSumatory(const ITable &table) const
     {
         const esat::Vec2 positions[] = {
@@ -230,9 +259,35 @@ namespace blackjack
 
                 esat::DrawSetStrokeColor(255, 255, 255, 255);
                 esat::DrawSetFillColor(255, 255, 255, 255);
-                esat::DrawText(x + 9, y + 26, cadena.c_str());
+                DrawMyText({x + 14, y + 28}, 25, cadena.c_str(), 255, 255, 255);
             }
         }
+    }
+    void EsatView::DrawMyText(esat::Vec2 pos, float size, const char *text, int r, int g, int b) const
+    {
+        esat::DrawSetFillColor(10, 10, 10, 255);
+        esat::DrawSetTextSize(size);
+        esat::DrawText(pos.x, pos.y, text);
+        // esat::DrawSetFillColor(255, 204, 0, 255);
+        esat::DrawSetFillColor(r, g, b, 255);
+        esat::DrawText(pos.x - 3, pos.y - 2, text);
+    }
+
+    void EsatView::drawInsurancePanel() const
+    {
+        // panel
+        drawFloatingCard(popup_panel, win_width / 2 - 358, win_height / 2 - 224, button_pos[5].x * 0.03f + button_pos[5].y * 0.02f);
+        // botones
+
+        drawFloatingCard(button_sprites[5], button_pos[5].x, button_pos[5].y, button_pos[5].x * 0.03f + button_pos[5].y * 0.02f);
+        drawFloatingCard(button_sprites[6], button_pos[6].x, button_pos[6].y, button_pos[6].x * 0.03f + button_pos[6].y * 0.02f);
+
+        // texto
+        DrawMyText({win_width / 2 - 190.0f, win_height / 2 - 70.0f}, 34, "Want to take insurance?", 250, 250, 250);
+        DrawMyText({win_width / 2 - 255.0f, win_height / 2 - 20.0f}, 34, "Cammon you shouldn't be that gay", 250, 250, 250);
+        // esat::DrawSetFillColor(255, 204, 0, 255);
+        esat::DrawSetTextSize(25.0f);
+        // !controlar de alguna forma que solo pueda pulsar los botones yes o no, ninguno de los demás
     }
 
     void EsatView::printAlphaLerpRect(esat::Vec2 pos, float width, float height) const
@@ -335,12 +390,14 @@ namespace blackjack
         {
             if (bets[i] <= 0)
                 continue;
-            esat::DrawSprite(chip_stack_sprite, positions[i].x, positions[i].y - 40);
+            // esat::DrawSprite(chip_stack_sprite, positions[i].x, positions[i].y - 40);
+            drawFloatingCard(chip_stack_sprite, positions[i].x, positions[i].y - 46, positions[i].x * 0.03f + positions[i].y * 0.02f);
             const std::string text = std::to_string(bets[i]);
             esat::DrawSetFillColor(255, 255, 255, 255);
-            esat::DrawText(positions[i].x + 45, positions[i].y - 13, text.c_str());
+            DrawMyText({positions[i].x + 45, positions[i].y - 13}, 22, text.c_str(), 255, 204, 0);
         }
     }
+
     void EsatView::drawChipStacks(const ITable &table) const
     {
         for (int seat = 0; seat < table.seatCount(); ++seat)
@@ -354,22 +411,23 @@ namespace blackjack
 
                 const float x = spot_pos[seat].x;
                 const float y = spot_pos[seat].y + h * 80.0f;
-                esat::DrawSprite(chip_stack_sprite, x, y - 40);
+                // esat::DrawSprite(chip_stack_sprite, x, y - 40);
+                drawFloatingCard(chip_stack_sprite, x, y - 46, x * 0.03f + y * 0.02f);
 
                 const std::string text = std::to_string(hand.bet);
                 esat::DrawSetFillColor(255, 255, 255, 255);
-                esat::DrawText(x + 45, y - 13, text.c_str());
+                DrawMyText({x + 45, y - 13}, 22, text.c_str(), 255, 204, 0);
             }
         }
     }
 
-    void EsatView::printTotalChipsAmount(const ITable& table) const
+    void EsatView::printTotalChipsAmount(const ITable &table) const
     {
-        for(int i = 0; i < table.seatCount(); i ++)
+        for (int i = 0; i < table.seatCount(); i++)
         {
             std::string total_fichas = std::to_string(table.chips(i));
-            esat::DrawSetFillColor(125,125,255,255);
-            esat::DrawText(spot_pos[i].x, spot_pos[i].y + 220.0f, total_fichas.c_str());
+            esat::DrawSetFillColor(125, 125, 255, 255);
+            DrawMyText({spot_pos[i].x, spot_pos[i].y + 220.0f}, 25, total_fichas.c_str(), 49, 140, 230);
         }
     }
 
@@ -414,6 +472,7 @@ namespace blackjack
 
         backside_card_sprite = esat::SpriteFromFile("src/game/sprites/nuevo/PixelPlebes_Complete/PixelPlebes_Complete/Plebes_Update002-ANIMS/V1/1X/reverso.png");
         background_card_sprite = esat::SpriteFromFile("src/game/sprites/background_pixel_art.png");
+        popup_panel = esat::SpriteFromFile("src/game/sprites/popup/popup_panel.png");
         chip_stack_sprite = esat::SpriteFromFile("src/game/sprites/chip_stack.png");
 
         // botones
@@ -422,16 +481,17 @@ namespace blackjack
         button_sprites[2] = esat::SpriteFromFile("src/game/sprites/button_hit.png");
         button_sprites[3] = esat::SpriteFromFile("src/game/sprites/button_stand.png");
         button_sprites[4] = esat::SpriteFromFile("src/game/sprites/button_deal.png");
+        button_sprites[5] = esat::SpriteFromFile("src/game/sprites/popup/button_yes.png");
+        button_sprites[6] = esat::SpriteFromFile("src/game/sprites/popup/button_no.png");
 
         //! SPRITE SHEETS A, K, Q, J
-
         const char *rank_folders[] = {"Ace", "King", "Queen", "Jack"};
         const char *rank_names[] = {"as", "rey", "reina", "jota"};
         const char *suit_folders[] = {"Club", "Diamond", "Heart", "Spade"};
         const char *suit_names[] = {"treboles", "diamantes", "corazones", "picas"};
 
         const std::string base = "src/game/sprites/nuevo/PixelPlebes_Complete/"
-            "PixelPlebes_Complete/Plebes_Update002-ANIMS/V1/Animations/";
+                                 "PixelPlebes_Complete/Plebes_Update002-ANIMS/V1/Animations/";
 
         for (int rank = 0; rank < 4; ++rank)
         {
@@ -498,7 +558,7 @@ namespace blackjack
         esat::DrawSprite(sprite, x + offset_x, y + offset_y);
     }
 
-    void EsatView::ReleaseSprites()
+    void EsatView::ReleaseSprites() //! faltan todavia bastantes por releasear
     {
         for (int i = 0; i < kRankCount; i++)
         {
@@ -628,7 +688,7 @@ namespace blackjack
 
     void EsatView::drawAnimationOnce(const esat::SpriteHandle *frames, float x, float y, double start_time)
     {
-        
+
         double transcurrido = esat::Time() - start_time;
         if (transcurrido < 0.0 || transcurrido >= 900.0)
             return;
@@ -650,7 +710,12 @@ namespace blackjack
     }
     void EsatView::draw(const ITable &table)
     {
-        
+        const int seat = table.currentSeat();
+        if (seat >= 0 && seat < table.seatCount())
+        {
+            printAlphaLerpRect({spot_pos[seat].x - 45, spot_pos[seat].y - 70}, 250, 300);
+        }
+
         for (int seat = 0; seat < table.seatCount(); seat++)
         {
             for (int n_hand = 0; n_hand < table.handCount(seat); n_hand++)
@@ -685,20 +750,18 @@ namespace blackjack
             drawFloatingCard(backside_card_sprite, x, y, x * 0.03f + y * 0.02f);
             x += 30.0f;
         }
-        const int seat = table.currentSeat();
-        if (seat >= 0 && seat < table.seatCount())
-        {
-            printAlphaLerpRect({spot_pos[seat].x - 45, spot_pos[seat].y - 70}, 250, 300);
-        }
+
         printHandSumatory(table);
         for (int i = 0; i < table.seatCount(); ++i)
         {
             if (explosion_active[i])
                 drawAnimationOnce(sprite_explosion, spot_pos[i].x, spot_pos[i].y, explosion_start[i]);
-            if(fireworks_active[i])
+            if (fireworks_active[i])
                 drawFireworks(i);
         }
         printTotalChipsAmount(table);
+        if (in_insurance_menu)
+            drawInsurancePanel();
     }
     bool EsatView::busy() const
     {
@@ -730,7 +793,7 @@ namespace blackjack
                 explosion_active[i] = false;
                 fireworks_active[i] = false;
             }
-            
+
             break;
         case EventType::OnBlackjack:
         {
@@ -741,7 +804,7 @@ namespace blackjack
                 fireworks_active[seat] = true;
             }
         }
-            break;
+        break;
         default:
             break;
         }

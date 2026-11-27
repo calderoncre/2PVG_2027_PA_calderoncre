@@ -195,5 +195,3 @@ bool Controller::hasBetAt(const int seat) const
 {
     return seat >= 0 && seat < kMaxSeats && bets[seat] >= model.minBet() && bets[seat] <= model.maxBet() && bets[seat] <= model.chips(seat);
 }
-
-
