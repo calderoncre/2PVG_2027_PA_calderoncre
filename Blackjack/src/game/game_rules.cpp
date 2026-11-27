@@ -30,6 +30,7 @@ bool canSplit(const HandState &hand, int chips)
         return false;
     return hand.cards[0].rank == hand.cards[1].rank && chips >= hand.stake;
 }
+
 bool GameRules::isAllowed(const HandState &hand, int chips, int hand_count, Action action) const
 {
     switch (action)

@@ -14,7 +14,7 @@ namespace blackjack
     public:
         EsatView() : selected_chip{-1}, selected_player_spot{-1}, puede_repartir{false}, turn{0},
                      action_Selected{Action::None}, backside_card_sprite{nullptr}, background_card_sprite{nullptr},
-                     popup_panel{nullptr}, in_insurance_menu{true}
+                     popup_panel{nullptr}, in_insurance_menu{false}, insurance_answer{Answer::None}
         {
             setEsatText();
             LoadSprites();
@@ -63,6 +63,8 @@ namespace blackjack
         bool busy() const override;
         bool quit() const override;
         void onEvent(const GameEvent &event, const ITable &table) override;
+        Answer getInsuranceAnswer() const;
+        void setInInsuranceMenu(bool state);
 
     private:
         void drawChipStacks(const int *bets) const;
@@ -93,6 +95,7 @@ namespace blackjack
         float win_height;
         int turn;
         Move action_Selected;
+        Answer insurance_answer;
         bool in_insurance_menu;
 
         double explosion_start[7] = {};

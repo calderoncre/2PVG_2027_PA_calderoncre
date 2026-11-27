@@ -57,6 +57,7 @@ namespace blackjack
         void set_active_players();
         void addAllCardsToDiscardDeck_atRoundEnded();
         void onEmptyPileDeck();
+        bool dealerHasBlackjack() const;
 
     public:
         bool comprobarCorte() const;

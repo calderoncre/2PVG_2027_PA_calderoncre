@@ -69,7 +69,7 @@ namespace blackjack
         // ojo con esto  antes estaba a 0 y 0
         table_settings.seat_count = kMaxSeats;
         table_settings.starting_chips = 1000;
-        table_settings.seed = 99; // posteriormente rand();
+        table_settings.seed = 16; // posteriormente rand();
     }
 
     void BlackjackModel::addCardtoPlayer(Card card, int seat, int hand)
@@ -200,7 +200,7 @@ namespace blackjack
 
     int BlackjackModel::insuranceResult(int seat) const
     {
-        return 0;
+        return seats[seat].resultado_seguro;
     }
 
     std::span<const Card> BlackjackModel::dealerUpCards() const
@@ -238,6 +238,8 @@ namespace blackjack
             tmp_hand.state.stake = bets[i];
             tmp_hand.state.bet = bets[i];
             seats[i].hand.push_back(tmp_hand);
+            seats[i].apuesta_seguro = 0;
+            seats[i].resultado_seguro = 0;
             printf("sitio: %d, chips: %d\n", i, seats[i].chips);
         }
         if (need_to_shuffle)
@@ -300,6 +302,47 @@ namespace blackjack
         return false;
     }
 
+    bool BlackjackModel::dealerHasBlackjack() const
+    {
+        // blackjack natural son dos cartas, ninguna más
+        if (up_dcards.size() + hidden_dcards.size() != 2)
+            return false;
+        bool has_ace = false;
+        bool has_ten = false;
+
+        // comprobar cartas visibles
+        for (const Card& card : up_dcards)
+        {
+            if (card.rank == Rank::Ace)
+                has_ace = true;
+
+            if (card.rank == Rank::Ten ||
+                card.rank == Rank::Jack ||
+                card.rank == Rank::Queen ||
+                card.rank == Rank::King)
+            {
+                has_ten = true;
+            }
+        }
+
+        // cartas ocultas
+        for (const Card& card : hidden_dcards)
+        {
+            if (card.rank == Rank::Ace)
+                has_ace = true;
+
+            if (card.rank == Rank::Ten ||
+                card.rank == Rank::Jack ||
+                card.rank == Rank::Queen ||
+                card.rank == Rank::King)
+            {
+                has_ten = true;
+            }
+        }
+
+        return has_ace && has_ten;
+    }
+
     void BlackjackModel::avanzarTurno()
     {
         assert(turno >= 0 && turno <= 7 && "turno fuera de rango");
@@ -338,7 +381,18 @@ namespace blackjack
 
     void BlackjackModel::takeInsurance(int seat)
     {
-        // int takeInsurance
+    //  * @brief Places the insurance side bet: half the stake (R14).
+    //  * @param seat A seat for which insuranceOffered() is true.
+        if (seats[seat].apuesta_seguro > 0)
+            return;
+        // calcular el importe del seguro
+        int cantidad_seguro = seats[seat].hand[0].state.stake / 2;
+
+        // descontar las fichas del playeer
+        if (!substractChips(cantidad_seguro, seat))
+            return;
+        // registrar la apuesta del seguro
+        seats[seat].apuesta_seguro = cantidad_seguro;
     }
 
     PeekResult BlackjackModel::peek()
@@ -500,6 +554,7 @@ namespace blackjack
 
     void BlackjackModel::settle() // decidir que jugdores han ganado, perdido o empatado con el crupier
     {
+        const bool dealer_blackjack = dealerHasBlackjack();
         for (int seat = 0; seat < seatCount(); seat++)
         {
             for (int i = 0; i < handCount(seat); i++)
@@ -519,6 +574,18 @@ namespace blackjack
                 seats[seat].chips += pago;
             }
             // ! liquidar el seguro de este jugador (de momento no hay seguro)
+            if (seats[seat].apuesta_seguro > 0)
+            {
+                int cant_seguro =  seats[seat].apuesta_seguro;
+                if (dealer_blackjack)
+                {
+                    seats[seat].resultado_seguro = cant_seguro * 2;
+                    seats[seat].chips += cant_seguro * 3;
+                } else
+                {
+                    seats[seat].resultado_seguro = -cant_seguro;
+                }
+            }
         }
     }
 

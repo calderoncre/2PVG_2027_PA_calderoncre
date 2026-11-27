@@ -10,7 +10,8 @@ namespace blackjack
         REPARTO,
         JUEGO,
         DEALER,
-        LIQUIDAR_APUESTAS
+        LIQUIDAR_APUESTAS,
+        SEGURO
     };
 } // namespace blackjack
 

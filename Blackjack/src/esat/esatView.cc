@@ -29,6 +29,11 @@ namespace blackjack
     {
         return action_Selected;
     }
+    Answer EsatView::getInsuranceAnswer() const
+    {
+        return insurance_answer;
+    }
+    
     void EsatView::setSpotPositions()
     {
         float win_width = static_cast<float>(esat::WindowWidth());
@@ -68,8 +73,8 @@ namespace blackjack
     {
         if (in_insurance_menu)
         {
-            Answer current_answer = getInputReturnAnswer();
-            if (current_answer != Answer::None)
+            insurance_answer = getInputReturnAnswer();
+            if (insurance_answer != Answer::None)
                 in_insurance_menu = false;
         }
         else
@@ -373,6 +378,10 @@ namespace blackjack
     bool EsatView::hasBetSelection() const
     {
         return selected_chip != -1 && selected_player_spot != -1;
+    }
+    void EsatView::setInInsuranceMenu(bool state)
+    {
+        in_insurance_menu = state;
     }
 
     void EsatView::drawChipStacks(const int *bets) const

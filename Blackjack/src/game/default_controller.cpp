@@ -96,10 +96,55 @@ void Controller::update()
     }
     case Game_Phases::REPARTO:
         if (!model.dealNext())
-            showing_phase = Game_Phases::JUEGO;
+        {
+            seguro_seat = 0;
+            showing_phase = Game_Phases::SEGURO;
+        }
         vista.printREPARTOS(model);
         vista.draw(model);
         break;
+    case Game_Phases::SEGURO:
+    {
+        // saltar jugadores sin mano o sin posibilidad de seguro
+        while (seguro_seat < model.seatCount() &&
+            (model.handCount(seguro_seat) == 0 ||
+                !model.insuranceOffered(seguro_seat)))
+        {
+            ++seguro_seat;
+        }
+
+        // si ya hemos consultado a todos los jugadores
+        if (seguro_seat >= model.seatCount())
+        {
+            vista.setInInsuranceMenu(false);
+            PeekResult result = model.peek();
+
+            if (result == PeekResult::Natural)
+                showing_phase = Game_Phases::LIQUIDAR_APUESTAS;
+            else
+                showing_phase = Game_Phases::JUEGO;
+            break;
+        }
+
+        // consultar la decisión del jugador
+        Answer respuesta = vista.getInsuranceAnswer();
+        vista.setInInsuranceMenu(true);
+        vista.printJUEGO(model);
+        vista.draw(model);
+
+        if (respuesta == Answer::Yes)
+        {
+            // el jugador acepta el seguro
+            model.takeInsurance(seguro_seat);
+            ++seguro_seat;
+        }
+        else if (respuesta == Answer::No)
+        {
+            // lo rechaza
+            ++seguro_seat;
+        }
+        break;
+    }
     case Game_Phases::JUEGO:
     {
         vista.updateJUEGO();
