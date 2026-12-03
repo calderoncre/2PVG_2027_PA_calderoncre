@@ -60,6 +60,7 @@ namespace blackjack
         bool dealerHasBlackjack() const;
 
     public:
+        int getInsuranceBet(int seat) const;
         bool comprobarCorte() const;
         void setRondaLiquidada(bool estado);
         bool getRondaLiquidada() const;
@@ -77,7 +78,11 @@ namespace blackjack
         {
             initTableSettings();
             for (int i = 0; i < kMaxSeats; i++)
+            {
                 seats[i].chips = table_settings.starting_chips;
+                seats[i].apuesta_seguro = 0;
+                seats[i].resultado_seguro = 0;
+            }
 
             generator.seed(table_settings.seed);
             initDealerCards(4);

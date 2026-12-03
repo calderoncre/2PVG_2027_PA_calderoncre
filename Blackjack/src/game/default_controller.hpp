@@ -6,9 +6,17 @@
 #include "blackjack_model.hpp"
 #include "game_Phases.hpp"
 #include "game_rules.hpp"
+#include "human_player.hpp"
 using namespace blackjack;
 namespace blackjack
 {
+    enum class Puesto
+    {
+        Empty,
+        Human,
+        Bot
+    };
+
     class Controller : public IController
     {
     private:
@@ -20,14 +28,17 @@ namespace blackjack
         void processEvents();
 
         GameRules rules;
-        int bets[kMaxSeats]{};
         BlackjackModel model{rules};
         EsatView vista;
-        Game_Phases showing_phase = Game_Phases::APUESTAS;
-        double inicio_espera = 0.0;
+        int bets[kMaxSeats]{};
+        int mano_iniciada;
         int seguro_seat;
 
-        int mano_iniciada;
+        Puesto puestos[kMaxSeats]{};
+        IPlayer *jugadores[kMaxSeats]{};
+        // std::vector<Bot_Players> bots;
+        Game_Phases showing_phase = Game_Phases::APUESTAS;
+        double inicio_espera = 0.0;
 
     public:
         void update();

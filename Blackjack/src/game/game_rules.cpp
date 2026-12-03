@@ -77,5 +77,26 @@ bool GameRules::dealerDraws(std::span<const Card> dealer, bool players_waiting) 
 
 int GameRules::payout(const HandState &hand, std::span<const Card> dealer) const
 {
+    const int valor_jugador = handValue(hand.cards);
+    const int valor_dealer = handValue(dealer);
+    const bool blackjack_jugador = hand.cards.size() == 2 && valor_jugador == 21 && !hand.from_split;
+    const bool blackjack_dealer = dealer.size() == 2 && valor_dealer == 21;
+
+    // primero resolver los bj naturales
+    if (valor_jugador > 21)
+        return 0;
+    if (blackjack_jugador && blackjack_dealer)
+        return hand.bet;
+    if (blackjack_jugador)
+        return hand.bet * 5 / 2;
+    if (blackjack_dealer)
+        return 0;
+
+    if (valor_dealer > 21 || valor_jugador > valor_dealer)
+        return hand.bet * 2;
+
+    if (valor_jugador == valor_dealer)
+        return hand.bet;
+
     return 0;
 }

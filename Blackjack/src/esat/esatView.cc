@@ -33,7 +33,7 @@ namespace blackjack
     {
         return insurance_answer;
     }
-    
+
     void EsatView::setSpotPositions()
     {
         float win_width = static_cast<float>(esat::WindowWidth());
@@ -86,6 +86,7 @@ namespace blackjack
         const bool click = esat::MouseButtonDown(0);
         Answer current_answer;
         current_answer = Answer::None;
+
         // TODO button Yes
         if (isMouseInsideRect(button_pos[5], 140, 58) && click)
         {
@@ -429,6 +430,16 @@ namespace blackjack
             }
         }
     }
+    void EsatView::drawInsuranceChipStacks(int seat, int importe) const
+    {
+        if (importe <= 0)
+            return;
+        const float x = spot_pos[seat].x + 160;
+        const float y = spot_pos[seat].y - 46;
+        drawFloatingCard(chip_stack_sprite, x, y, x * 0.03f + y * 0.02f);
+        const std::string texto = std::to_string(importe);
+        DrawMyText({x + 45, y + 33}, 22, texto.c_str(), 255, 204, 0);
+    }
 
     void EsatView::printTotalChipsAmount(const ITable &table) const
     {
@@ -438,6 +449,11 @@ namespace blackjack
             esat::DrawSetFillColor(125, 125, 255, 255);
             DrawMyText({spot_pos[i].x, spot_pos[i].y + 220.0f}, 25, total_fichas.c_str(), 49, 140, 230);
         }
+    }
+
+    void EsatView::setInsuranceBet(int seat, int importe)
+    {
+        apuestas_insurance[seat] = importe;
     }
 
     void EsatView::setEsatText()
@@ -717,6 +733,10 @@ namespace blackjack
     void EsatView::update(const ITable &table)
     {
     }
+    void EsatView::printEachPlayerChips(const ITable &table) const
+    {
+        printTotalChipsAmount(table);
+    }
     void EsatView::draw(const ITable &table)
     {
         const int seat = table.currentSeat();
@@ -768,7 +788,10 @@ namespace blackjack
             if (fireworks_active[i])
                 drawFireworks(i);
         }
-        printTotalChipsAmount(table);
+
+        for (int i = 0; i < table.seatCount(); i++)
+            drawInsuranceChipStacks(i, apuestas_insurance[i]);
+
         if (in_insurance_menu)
             drawInsurancePanel();
     }

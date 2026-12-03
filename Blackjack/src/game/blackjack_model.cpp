@@ -16,6 +16,10 @@ namespace blackjack
     {
         return n_active_players;
     }
+    int BlackjackModel::getInsuranceBet(int seat) const
+    {
+        return seats[seat].apuesta_seguro;
+    }
     bool BlackjackModel::substractChips(int quantity, int seat)
     {
         if (seats[seat].chips >= quantity && seats[seat].chips > 0)
@@ -228,6 +232,8 @@ namespace blackjack
         for (int i = 0; i < kMaxSeats; i++)
         {
             seats[i].hand.clear();
+            seats[i].apuesta_seguro = 0;
+            seats[i].resultado_seguro = 0;
 
             if (bets[i] < minBet() || bets[i] > maxBet())
                 continue;
@@ -238,8 +244,6 @@ namespace blackjack
             tmp_hand.state.stake = bets[i];
             tmp_hand.state.bet = bets[i];
             seats[i].hand.push_back(tmp_hand);
-            seats[i].apuesta_seguro = 0;
-            seats[i].resultado_seguro = 0;
             printf("sitio: %d, chips: %d\n", i, seats[i].chips);
         }
         if (need_to_shuffle)
@@ -311,7 +315,7 @@ namespace blackjack
         bool has_ten = false;
 
         // comprobar cartas visibles
-        for (const Card& card : up_dcards)
+        for (const Card &card : up_dcards)
         {
             if (card.rank == Rank::Ace)
                 has_ace = true;
@@ -326,7 +330,7 @@ namespace blackjack
         }
 
         // cartas ocultas
-        for (const Card& card : hidden_dcards)
+        for (const Card &card : hidden_dcards)
         {
             if (card.rank == Rank::Ace)
                 has_ace = true;
@@ -375,14 +379,12 @@ namespace blackjack
         int coste_seguro = mano.stake / 2; // conservar al menos la mirad de lo apostado
 
         return seats[seat].chips >= coste_seguro;
-
-        //! negro gordo
     }
 
     void BlackjackModel::takeInsurance(int seat)
     {
-    //  * @brief Places the insurance side bet: half the stake (R14).
-    //  * @param seat A seat for which insuranceOffered() is true.
+        //  * @brief Places the insurance side bet: half the stake (R14).
+        //  * @param seat A seat for which insuranceOffered() is true.
         if (seats[seat].apuesta_seguro > 0)
             return;
         // calcular el importe del seguro
@@ -576,12 +578,13 @@ namespace blackjack
             // ! liquidar el seguro de este jugador (de momento no hay seguro)
             if (seats[seat].apuesta_seguro > 0)
             {
-                int cant_seguro =  seats[seat].apuesta_seguro;
+                int cant_seguro = seats[seat].apuesta_seguro;
                 if (dealer_blackjack)
                 {
                     seats[seat].resultado_seguro = cant_seguro * 2;
                     seats[seat].chips += cant_seguro * 3;
-                } else
+                }
+                else
                 {
                     seats[seat].resultado_seguro = -cant_seguro;
                 }

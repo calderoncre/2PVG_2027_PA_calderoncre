@@ -54,6 +54,10 @@ namespace blackjack
         void updateAPUESTAS();
         void updateJUEGO();
         Move getActionSelected();
+        Answer getInsuranceAnswer() const;
+        void setInInsuranceMenu(bool state);
+        void setInsuranceBet(int seat, int importe);
+        void printEachPlayerChips(const ITable &table) const;
 
         //! overrides
         virtual int chooseRules(const IRules *const *rules, int count) override;
@@ -63,13 +67,8 @@ namespace blackjack
         bool busy() const override;
         bool quit() const override;
         void onEvent(const GameEvent &event, const ITable &table) override;
-        Answer getInsuranceAnswer() const;
-        void setInInsuranceMenu(bool state);
 
     private:
-        void drawChipStacks(const int *bets) const;
-        void drawChipStacks(const ITable &table) const;
-
         static const int n_chips_types = 5;
         esat::SpriteHandle card_sprites[kRankCount][kSuitCount]{};
         esat::SpriteHandle card_animations[4][4]{};
@@ -97,35 +96,37 @@ namespace blackjack
         Move action_Selected;
         Answer insurance_answer;
         bool in_insurance_menu;
+        int apuestas_insurance[7] = {};
 
         double explosion_start[7] = {};
         bool explosion_active[7] = {};
         bool fireworks_active[7] = {};
         double fireworks_start[7] = {};
 
-        void LoadSprites();
-        void ReleaseSprites();
-
+        void drawChipStacks(const int *bets) const;
+        void drawChipStacks(const ITable &table) const;
+        void drawInsuranceChipStacks(int seat, int importe) const;
         void printSelectableRectangles(esat::Vec2 pos, float ancho, float height) const;
         void printColoredSquare(esat::Vec2 pos, int r, int g, int b) const;
         bool isMouseInsideRect(esat::Vec2 pos, float width, float height) const;
         void printAlphaLerpRect(esat::Vec2 pos, float width, float height) const;
-
+        void DrawMyText(esat::Vec2 pos, float size, const char *text, int r, int g, int b) const;
+        void drawFloatingCard(esat::SpriteHandle sprite, float x, float y, float phase) const;
+        void printHandSumatory(const ITable &table) const;
+        void printTotalChipsAmount(const ITable &table) const;
         const char *value_to_char(blackjack::Rank valor) const;
         const char *suit_to_char(blackjack::Suit suit) const;
+
+        void LoadSprites();
+        void ReleaseSprites();
         void setEsatText();
         Move getInputReturnMove();
         Answer getInputReturnAnswer();
-
         esat::SpriteHandle getSpriteFromCard(Card card);
-        void drawFloatingCard(esat::SpriteHandle sprite, float x, float y, float phase) const;
         void setSpotPositions();
-        void printHandSumatory(const ITable &table) const;
         void drawAnimationOnce(const esat::SpriteHandle *frames, float x, float y, double start_time);
         void drawFireworks(int seat);
-        void printTotalChipsAmount(const ITable &table) const;
         void drawInsurancePanel() const;
-        void DrawMyText(esat::Vec2 pos, float size, const char *text, int r, int g, int b) const;
     };
 }
 

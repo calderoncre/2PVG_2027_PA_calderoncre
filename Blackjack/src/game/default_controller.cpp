@@ -83,7 +83,8 @@ void Controller::update()
                 {
                     mano_iniciada = false;
                     model.startRound(bets);
-
+                    for (int seat = 0; seat < model.seatCount(); ++seat)
+                        vista.setInsuranceBet(seat, model.getInsuranceBet(seat));
                     GameEvent event{};
                     event.type = EventType::RoundStart;
                     vista.onEvent(event, model);
@@ -107,8 +108,7 @@ void Controller::update()
     {
         // saltar jugadores sin mano o sin posibilidad de seguro
         while (seguro_seat < model.seatCount() &&
-            (model.handCount(seguro_seat) == 0 ||
-                !model.insuranceOffered(seguro_seat)))
+               (model.handCount(seguro_seat) == 0 || !model.insuranceOffered(seguro_seat)))
         {
             ++seguro_seat;
         }
@@ -126,16 +126,17 @@ void Controller::update()
             break;
         }
 
-        // consultar la decisión del jugador
-        Answer respuesta = vista.getInsuranceAnswer();
         vista.setInInsuranceMenu(true);
+        vista.updateJUEGO();
+        Answer respuesta = vista.getInsuranceAnswer();
         vista.printJUEGO(model);
         vista.draw(model);
 
         if (respuesta == Answer::Yes)
         {
-            // el jugador acepta el seguro
+            // acepta el seguro
             model.takeInsurance(seguro_seat);
+            vista.setInsuranceBet(seguro_seat, model.getInsuranceBet(seguro_seat));
             ++seguro_seat;
         }
         else if (respuesta == Answer::No)
@@ -227,6 +228,7 @@ void Controller::update()
     default:
         break;
     }
+    vista.printEachPlayerChips(model);
     processEvents();
 }
 
