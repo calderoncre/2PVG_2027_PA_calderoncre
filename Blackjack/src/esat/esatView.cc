@@ -25,13 +25,15 @@ namespace blackjack
     {
         return puede_repartir;
     }
-    Move EsatView::getActionSelected()
-    {
-        return action_Selected;
-    }
+
     Answer EsatView::getInsuranceAnswer() const
     {
         return insurance_answer;
+    }
+
+    Move EsatView::getActionSelected() const
+    {
+        return action_Selected;
     }
 
     void EsatView::setSpotPositions()
@@ -81,7 +83,7 @@ namespace blackjack
             action_Selected = getInputReturnMove();
     }
 
-    Answer EsatView::getInputReturnAnswer()
+    Answer EsatView::getInputReturnAnswer() const
     {
         const bool click = esat::MouseButtonDown(0);
         Answer current_answer;
@@ -103,6 +105,7 @@ namespace blackjack
 
         return current_answer;
     }
+
     Move EsatView::getInputReturnMove()
     {
         //! Detectar Botones
@@ -141,6 +144,7 @@ namespace blackjack
         return current_move;
     }
 
+    //! ** Mover a printAPUESTAS contenido que no va aqui
     void EsatView::updateAPUESTAS()
     {
         //! TODO SELECTABLE RECTs CHIPS

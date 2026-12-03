@@ -7,8 +7,23 @@ namespace blackjack
     class Human_Player : public IPlayer
     {
     private:
+        Move wanted_move;
+        int wanted_bet;
+        Answer wanted_insurance;
+
     public:
+        Human_Player() : wanted_move{}
+        {
+            wanted_move.action = Action::None;
+            wanted_move.amount = 1;
+            wanted_bet = kBetPending;
+            wanted_insurance = Answer::None;
+        };
         ~Human_Player() = default;
+
+        void setMove(Move movimiento);
+        void setBet(int cantidad);
+        void setInsurance(Answer respuesta);
 
         /** @return Display name; stays valid while the player exists. */
         const char *name() const override;

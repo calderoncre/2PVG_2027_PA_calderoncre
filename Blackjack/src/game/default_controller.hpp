@@ -35,8 +35,10 @@ namespace blackjack
         int seguro_seat;
 
         Puesto puestos[kMaxSeats]{};
-        IPlayer *jugadores[kMaxSeats]{};
+        std::vector<Human_Player> humanos;
         // std::vector<Bot_Players> bots;
+        IPlayer *jugadores[kMaxSeats]{};
+
         Game_Phases showing_phase = Game_Phases::APUESTAS;
         double inicio_espera = 0.0;
 
@@ -44,6 +46,12 @@ namespace blackjack
         void update();
         Controller() : mano_iniciada{false}, seguro_seat{0}
         {
+            humanos.resize(kMaxSeats);
+            for (int i = 0; i < kMaxSeats; i++)
+            {
+                puestos[i] = Puesto::Human;
+                jugadores[i] = &humanos[i];
+            }
         }
     };
 }

@@ -77,6 +77,17 @@ void Controller::update()
         }
         if (vista.get_puede_repartir())
         {
+            //! logica Juagdores, confirmar apuestas
+            for (int seat = 0; seat < kMaxSeats; ++seat)
+            {
+                if (puestos[seat] == Puesto::Human)
+                {
+                    Human_Player *humano = static_cast<Human_Player *>(jugadores[seat]);
+                    humano->setBet(bets[seat]);
+                    bets[seat] = jugadores[seat]->bet(model, seat);
+                }
+            }
+
             for (int seat = 0; seat < kMaxSeats; ++seat)
             {
                 if (hasBetAt(seat))
@@ -126,24 +137,34 @@ void Controller::update()
             break;
         }
 
-        vista.setInInsuranceMenu(true);
-        vista.updateJUEGO();
-        Answer respuesta = vista.getInsuranceAnswer();
+        // vista.setInInsuranceMenu(true);
+        // vista.updateJUEGO();
+        // Answer respuesta = vista.getInsuranceAnswer();
+        // vista.printJUEGO(model);
+        // vista.draw(model);
+        // !logica Jugadores , setear insurance
+        if (puestos[seguro_seat] == Puesto::Human)
+        {
+            vista.setInInsuranceMenu(true);
+            vista.updateJUEGO();
+            Human_Player *humano = static_cast<Human_Player *>(jugadores[seguro_seat]);
+            humano->setInsurance(vista.getInsuranceAnswer());
+        }
+        else
+            vista.setInInsuranceMenu(false);
+
+        Answer respuesta = jugadores[seguro_seat]->insurance(model, seguro_seat);
         vista.printJUEGO(model);
         vista.draw(model);
 
         if (respuesta == Answer::Yes)
         {
-            // acepta el seguro
             model.takeInsurance(seguro_seat);
             vista.setInsuranceBet(seguro_seat, model.getInsuranceBet(seguro_seat));
             ++seguro_seat;
         }
         else if (respuesta == Answer::No)
-        {
-            // lo rechaza
             ++seguro_seat;
-        }
         break;
     }
     case Game_Phases::JUEGO:
@@ -151,9 +172,17 @@ void Controller::update()
         vista.updateJUEGO();
         vista.printJUEGO(model);
         vista.draw(model);
-        Move action_selected = vista.getActionSelected();
         int current_seat = model.currentSeat();
         int current_hand = model.currentHand();
+
+        //! logica Jugadores, registrar y guardar movimiento
+        // Move action_selected = vista.getActionSelected();
+        Move movimiento_player = vista.getActionSelected();
+        if (puestos[current_seat] == Puesto::Human)
+        {
+            Human_Player *humano = static_cast<Human_Player *>(jugadores[current_seat]);
+            humano->setMove(movimiento_player);
+        }
 
         // !iniciar la mano
         if (!mano_iniciada)
@@ -164,10 +193,11 @@ void Controller::update()
         const HandState prev_hand = model.hand(current_seat, current_hand);
         if (!prev_hand.finished)
         {
+            Move movimiento = jugadores[current_seat]->play(model, current_seat, current_hand, prev_hand, model.dealerUpCards());
             // !esperar una decisión
-            if (action_selected.action != Action::None)
+            if (movimiento.action != Action::None)
             {
-                if (model.apply(current_seat, current_hand, action_selected))
+                if (model.apply(current_seat, current_hand, movimiento))
                 {
                     const HandState post_hand = model.hand(current_seat, current_hand);
                     if (post_hand.finished)

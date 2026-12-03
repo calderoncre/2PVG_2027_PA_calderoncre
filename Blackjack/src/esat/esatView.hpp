@@ -53,7 +53,6 @@ namespace blackjack
         void printJUEGO(const ITable &table) const;
         void updateAPUESTAS();
         void updateJUEGO();
-        Move getActionSelected();
         Answer getInsuranceAnswer() const;
         void setInInsuranceMenu(bool state);
         void setInsuranceBet(int seat, int importe);
@@ -67,6 +66,7 @@ namespace blackjack
         bool busy() const override;
         bool quit() const override;
         void onEvent(const GameEvent &event, const ITable &table) override;
+        Move getActionSelected() const;
 
     private:
         static const int n_chips_types = 5;
@@ -121,7 +121,7 @@ namespace blackjack
         void ReleaseSprites();
         void setEsatText();
         Move getInputReturnMove();
-        Answer getInputReturnAnswer();
+        Answer getInputReturnAnswer() const;
         esat::SpriteHandle getSpriteFromCard(Card card);
         void setSpotPositions();
         void drawAnimationOnce(const esat::SpriteHandle *frames, float x, float y, double start_time);
