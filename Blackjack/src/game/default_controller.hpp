@@ -39,7 +39,7 @@ namespace blackjack
         // std::vector<Bot_Players> bots;
         IPlayer *jugadores[kMaxSeats]{};
 
-        Game_Phases showing_phase = Game_Phases::APUESTAS;
+        Game_Phases showing_phase = Game_Phases::MENU;
         double inicio_espera = 0.0;
 
     public:

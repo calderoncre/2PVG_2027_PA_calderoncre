@@ -56,6 +56,7 @@ namespace blackjack
     {
         const double transcurrido = esat::Time() - fireworks_start[seat];
         const double delays[3] = {0.0, 280.0, 550.0};
+        69, 123, 157;
         const esat::Vec2 offsets[3] = {{-120.0f, -210.0f}, {20.0f, -125.0f}, {110.0f, 0 - 160.0f}};
         for (int i = 0; i < 3; i++)
         {
@@ -239,7 +240,34 @@ namespace blackjack
             drawFloatingCard(button_sprites[i], button_pos[i].x, button_pos[i].y, button_pos[i].x * 0.2f + button_pos[i].y * 0.3f);
         }
     }
+    void EsatView::printMENU() const
+    {
+        // dibujar fondo
+        esat::DrawSprite(background_card_sprite, 0, 0);
+        // dibujar logo
+        drawFloatingCard(logo_sprite, menu_elements_pos[0].x, menu_elements_pos[0].y, menu_elements_pos[0].x * 0.03f + menu_elements_pos[0].y * 0.02f);
+        // dibujar flechas !! meter en bucle ****
+        drawFloatingCard(arrows_menu_sprite[0], menu_elements_pos[1].x + 600, menu_elements_pos[1].y - 70, menu_elements_pos[1].x * 0.03f + menu_elements_pos[1].y * 0.02f);
+        drawFloatingCard(arrows_menu_sprite[1], menu_elements_pos[2].x + 1100, menu_elements_pos[1].y - 70, menu_elements_pos[2].x * 0.03f + menu_elements_pos[1].y * 0.02f);
+        drawFloatingCard(arrows_menu_sprite[0], menu_elements_pos[1].x + 600, menu_elements_pos[2].y - 70, menu_elements_pos[1].x * 0.03f + menu_elements_pos[2].y * 0.02f);
+        drawFloatingCard(arrows_menu_sprite[1], menu_elements_pos[2].x + 1100, menu_elements_pos[2].y - 70, menu_elements_pos[2].x * 0.03f + menu_elements_pos[2].y * 0.02f);
 
+        // boton play
+        drawFloatingCard(button_sprites[7], menu_elements_pos[3].x, menu_elements_pos[3].y, menu_elements_pos[3].x * 0.03f + menu_elements_pos[3].y * 0.02f);
+
+        DrawMyText(menu_elements_pos[1], 45.0f, "CHOOSE NUMBER OF PLAYERS", 255, 255, 255);
+        DrawMyText(menu_elements_pos[2], 45.0f, "CHOOSE NUMBER OF BOTS", 255, 255, 255);
+        // !aqui variables en vez de "0"
+        DrawMyText({menu_elements_pos[1].x + 915, menu_elements_pos[1].y}, 65.0f, "0", 69, 123, 157);
+        DrawMyText({menu_elements_pos[2].x + 915, menu_elements_pos[2].y}, 65.0f, "0", 230, 57, 70);
+    }
+    void EsatView::updateMENU()
+    {
+        // Botones flechas
+        // texto PLAYERS
+        // texto BOTS
+        // BOTON Play
+    }
     void EsatView::printHandSumatory(const ITable &table) const
     {
         const esat::Vec2 positions[] = {
@@ -503,6 +531,9 @@ namespace blackjack
         background_card_sprite = esat::SpriteFromFile("src/game/sprites/background_pixel_art.png");
         popup_panel = esat::SpriteFromFile("src/game/sprites/popup/popup_panel.png");
         chip_stack_sprite = esat::SpriteFromFile("src/game/sprites/chip_stack.png");
+        logo_sprite = esat::SpriteFromFile("src/game/sprites/menu/title.png");
+        arrows_menu_sprite[0] = esat::SpriteFromFile("src/game/sprites/menu/button_left.png");
+        arrows_menu_sprite[1] = esat::SpriteFromFile("src/game/sprites/menu/button_right.png");
 
         // botones
         button_sprites[0] = esat::SpriteFromFile("src/game/sprites/button_Split.png");
@@ -512,6 +543,7 @@ namespace blackjack
         button_sprites[4] = esat::SpriteFromFile("src/game/sprites/button_deal.png");
         button_sprites[5] = esat::SpriteFromFile("src/game/sprites/popup/button_yes.png");
         button_sprites[6] = esat::SpriteFromFile("src/game/sprites/popup/button_no.png");
+        button_sprites[7] = esat::SpriteFromFile("src/game/sprites/menu/button_ready.png");
 
         //! SPRITE SHEETS A, K, Q, J
         const char *rank_folders[] = {"Ace", "King", "Queen", "Jack"};

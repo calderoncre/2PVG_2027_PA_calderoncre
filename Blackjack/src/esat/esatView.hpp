@@ -30,6 +30,10 @@ namespace blackjack
             }
             button_pos[5] = {win_width / 2 - 200, win_height / 2 + 40};
             button_pos[6] = {win_width / 2 + 60, win_height / 2 + 40};
+            menu_elements_pos[0] = {win_width / 2 - 448, win_height / 2 - 400}; // logo
+            menu_elements_pos[1] = {win_width / 2 - 600, win_height / 2 + 80};  // n_players
+            menu_elements_pos[2] = {win_width / 2 - 600, win_height / 2 + 210}; // n_bots
+            menu_elements_pos[3] = {win_width / 2 - 140, win_height / 2 + 280}; // boton play
             for (int i = 0; i < 7; i++)
             {
                 explosion_start[i] = 0.0f;
@@ -48,9 +52,11 @@ namespace blackjack
         int isBetInSpot(const int *bets) const;
         bool hasBetSelection() const;
 
+        void printMENU() const;
         void printAPUESTAS(const int *bets) const;
         void printREPARTOS(const ITable &table) const;
         void printJUEGO(const ITable &table) const;
+        void updateMENU();
         void updateAPUESTAS();
         void updateJUEGO();
         Answer getInsuranceAnswer() const;
@@ -73,7 +79,7 @@ namespace blackjack
         esat::SpriteHandle card_sprites[kRankCount][kSuitCount]{};
         esat::SpriteHandle card_animations[4][4]{};
         esat::SpriteHandle card_animation_frames[4][4][8]{};
-        esat::SpriteHandle button_sprites[7]{};
+        esat::SpriteHandle button_sprites[8]{};
         esat::SpriteHandle chips_sprites[n_chips_types]{};
 
         esat::SpriteHandle sprites_fireworks[3][9]{};
@@ -83,10 +89,13 @@ namespace blackjack
         esat::SpriteHandle backside_card_sprite = nullptr;
         esat::SpriteHandle background_card_sprite = nullptr;
         esat::SpriteHandle popup_panel = nullptr;
+        esat::SpriteHandle logo_sprite = nullptr;
+        esat::SpriteHandle arrows_menu_sprite[2]{}; // 0 left 1 right
 
         esat::SpriteHandle chip_stack_sprite = nullptr;
         esat::Vec2 spot_pos[7]{};
         esat::Vec2 button_pos[7]{};
+        esat::Vec2 menu_elements_pos[3]{};
         int selected_chip;        // -1 ninguna
         int selected_player_spot; // -1 ninguno
         bool puede_repartir;

@@ -11,7 +11,8 @@ namespace blackjack
         JUEGO,
         DEALER,
         LIQUIDAR_APUESTAS,
-        SEGURO
+        SEGURO,
+        MENU
     };
 } // namespace blackjack
 

@@ -56,6 +56,10 @@ void Controller::update()
 {
     switch (showing_phase)
     {
+    case Game_Phases::MENU:
+        vista.printMENU();
+        vista.updateMENU();
+        break;
     case Game_Phases::APUESTAS:
     {
         model.setRondaLiquidada(false);
@@ -258,7 +262,8 @@ void Controller::update()
     default:
         break;
     }
-    vista.printEachPlayerChips(model);
+    if (showing_phase != Game_Phases::MENU)
+        vista.printEachPlayerChips(model);
     processEvents();
 }
 
