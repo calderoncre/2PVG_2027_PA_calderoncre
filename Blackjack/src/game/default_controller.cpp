@@ -19,6 +19,36 @@ bool haPasadoTiempo(double inicio_espera, double duracion_espera)
     return esat::Time() - inicio_espera >= duracion_espera;
 }
 
+void Controller::crearHumanos()
+{
+    int cantidad_players = vista.getPlayers_SettedOnMENU();
+    humanos.resize(cantidad_players);
+    for (int i = 0; i < cantidad_players; i++)
+    {
+        puestos[i] = Puesto::Human;
+        jugadores[i] = &humanos[i];
+    }
+}
+
+void Controller::crearBots()
+{
+    int cantidad_bots = vista.getPlayers_SettedOnMENU();
+    int cantidad_players = vista.getPlayers_SettedOnMENU();
+    int total_jugadores = cantidad_bots + cantidad_players;
+    bots.resize(cantidad_bots);
+    for (int i = 0; i < total_jugadores; i++)
+    {
+        if (puestos[i] == Puesto::Human)
+            continue;
+        puestos[i] = Puesto::Bot;
+        jugadores[i] = &bots[i];
+    }
+}
+
+void Controller::crearPuestosVacios()
+{
+}
+
 void Controller::processEvents()
 {
     ModelEvent model_event{};
@@ -59,6 +89,8 @@ void Controller::update()
     case Game_Phases::MENU:
         vista.printMENU();
         vista.updateMENU();
+        if (vista.get_MenuSettedRight())
+            showing_phase = Game_Phases::APUESTAS;
         break;
     case Game_Phases::APUESTAS:
     {

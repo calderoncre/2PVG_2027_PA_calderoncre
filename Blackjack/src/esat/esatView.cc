@@ -2,6 +2,7 @@
 #include <string>
 #include "esatView.hpp"
 #include <cmath>
+#include <algorithm>
 #include "esat/draw.h"
 #include "esat/input.h"
 #include "esat/time.h"
@@ -34,6 +35,19 @@ namespace blackjack
     Move EsatView::getActionSelected() const
     {
         return action_Selected;
+    }
+    bool EsatView::get_MenuSettedRight() const
+    {
+        return menu_setted_right;
+    }
+
+    int EsatView::getPlayers_SettedOnMENU() const
+    {
+        return seted_players;
+    }
+    int EsatView::getBotsSettedOnMENU() const
+    {
+        return seted_bots;
     }
 
     void EsatView::setSpotPositions()
@@ -258,15 +272,47 @@ namespace blackjack
         DrawMyText(menu_elements_pos[1], 45.0f, "CHOOSE NUMBER OF PLAYERS", 255, 255, 255);
         DrawMyText(menu_elements_pos[2], 45.0f, "CHOOSE NUMBER OF BOTS", 255, 255, 255);
         // !aqui variables en vez de "0"
-        DrawMyText({menu_elements_pos[1].x + 915, menu_elements_pos[1].y}, 65.0f, "0", 69, 123, 157);
-        DrawMyText({menu_elements_pos[2].x + 915, menu_elements_pos[2].y}, 65.0f, "0", 230, 57, 70);
+        std::string cadena_n_players = std::to_string(seted_players);
+        std::string cadena_n_bots = std::to_string(seted_bots);
+        DrawMyText({menu_elements_pos[1].x + 915, menu_elements_pos[1].y}, 65.0f, cadena_n_players.c_str(), 69, 123, 157);
+        DrawMyText({menu_elements_pos[2].x + 915, menu_elements_pos[2].y}, 65.0f, cadena_n_bots.c_str(), 230, 57, 70);
     }
     void EsatView::updateMENU()
     {
+        if (seted_bots < 0)
+            seted_bots = 0;
+        if (seted_players < 0)
+            seted_players = 0;
         // Botones flechas
-        // texto PLAYERS
-        // texto BOTS
+        bool click = esat::MouseButtonDown(0);
+        // arrows players
+        if (isMouseInsideRect({menu_elements_pos[1].x + 600, menu_elements_pos[1].y - 70}, 350, 120) && click)
+            seted_players--;
+        if (isMouseInsideRect({menu_elements_pos[2].x + 1100, menu_elements_pos[1].y - 70}, 350, 120) && click)
+            seted_players++;
+        // arrows bots
+        if (isMouseInsideRect({menu_elements_pos[1].x + 600, menu_elements_pos[2].y - 70}, 350, 120) && click)
+            seted_bots--;
+        if (isMouseInsideRect({menu_elements_pos[2].x + 1100, menu_elements_pos[2].y - 70}, 350, 120) && click)
+            seted_bots++;
         // BOTON Play
+        if (isMouseInsideRect({menu_elements_pos[3].x, menu_elements_pos[3].y}, 280, 116) && click)
+        {
+            onReadyPressed();
+        }
+    }
+    void EsatView::onReadyPressed()
+    {
+        // si la suma de ambos es mayor que 7 reinicia los valores para que vuelva a elegir
+        if (seted_bots + seted_players > 7)
+        {
+            seted_bots = 0;
+            seted_players = 0;
+            menu_setted_right = false;
+            //*activar mensaje al jugador
+        }
+        else
+            menu_setted_right = true;
     }
     void EsatView::printHandSumatory(const ITable &table) const
     {

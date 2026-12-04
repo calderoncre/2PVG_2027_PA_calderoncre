@@ -14,7 +14,7 @@ namespace blackjack
     public:
         EsatView() : selected_chip{-1}, selected_player_spot{-1}, puede_repartir{false}, turn{0},
                      action_Selected{Action::None}, backside_card_sprite{nullptr}, background_card_sprite{nullptr},
-                     popup_panel{nullptr}, in_insurance_menu{false}, insurance_answer{Answer::None}
+                     popup_panel{nullptr}, in_insurance_menu{false}, insurance_answer{Answer::None}, seted_players{0}, seted_bots{0}, menu_setted_right{false}
         {
             setEsatText();
             LoadSprites();
@@ -51,6 +51,8 @@ namespace blackjack
         int chipIndex_toValue(int index) const;
         int isBetInSpot(const int *bets) const;
         bool hasBetSelection() const;
+        int getPlayers_SettedOnMENU() const;
+        int getBotsSettedOnMENU() const;
 
         void printMENU() const;
         void printAPUESTAS(const int *bets) const;
@@ -63,6 +65,7 @@ namespace blackjack
         void setInInsuranceMenu(bool state);
         void setInsuranceBet(int seat, int importe);
         void printEachPlayerChips(const ITable &table) const;
+        bool get_MenuSettedRight() const;
 
         //! overrides
         virtual int chooseRules(const IRules *const *rules, int count) override;
@@ -92,6 +95,8 @@ namespace blackjack
         esat::SpriteHandle logo_sprite = nullptr;
         esat::SpriteHandle arrows_menu_sprite[2]{}; // 0 left 1 right
 
+        int seted_players;
+        int seted_bots;
         esat::SpriteHandle chip_stack_sprite = nullptr;
         esat::Vec2 spot_pos[7]{};
         esat::Vec2 button_pos[7]{};
@@ -99,6 +104,7 @@ namespace blackjack
         int selected_chip;        // -1 ninguna
         int selected_player_spot; // -1 ninguno
         bool puede_repartir;
+        bool menu_setted_right;
         float win_width;
         float win_height;
         int turn;
@@ -136,6 +142,7 @@ namespace blackjack
         void drawAnimationOnce(const esat::SpriteHandle *frames, float x, float y, double start_time);
         void drawFireworks(int seat);
         void drawInsurancePanel() const;
+        void onReadyPressed();
     };
 }
 

@@ -7,6 +7,7 @@
 #include "game_Phases.hpp"
 #include "game_rules.hpp"
 #include "human_player.hpp"
+#include "bot_player.hpp"
 using namespace blackjack;
 namespace blackjack
 {
@@ -26,6 +27,9 @@ namespace blackjack
         bool hasBetAt(const int seat) const;
         void limpiarInitialBets();
         void processEvents();
+        void crearHumanos();
+        void crearBots();
+        void crearPuestosVacios();
 
         GameRules rules;
         BlackjackModel model{rules};
@@ -36,7 +40,7 @@ namespace blackjack
 
         Puesto puestos[kMaxSeats]{};
         std::vector<Human_Player> humanos;
-        // std::vector<Bot_Players> bots;
+        std::vector<Bot_Player> bots;
         IPlayer *jugadores[kMaxSeats]{};
 
         Game_Phases showing_phase = Game_Phases::MENU;

@@ -1,4 +1,5 @@
 #include "../src/game/human_player.hpp"
+#include "../src/game/bot_player.hpp"
 using namespace blackjack;
 
 void Human_Player::setInsurance(Answer respuesta)
@@ -37,4 +38,20 @@ Move Human_Player::play(const ITable &table, int seat, int hand, const HandState
     Move movimiento = wanted_move;
     wanted_move.action = Action::None;
     return movimiento;
+}
+
+const char *Bot_Player::name() const
+{
+    return "Bot name";
+}
+int Bot_Player::bet(const ITable &table, int seat)
+{
+}
+
+Answer Bot_Player::insurance(const ITable &table, int seat)
+{
+}
+
+Move Bot_Player::play(const ITable &table, int seat, int hand, const HandState &state, std::span<const Card> dealer_up)
+{
 }
