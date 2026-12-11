@@ -12,7 +12,8 @@ namespace blackjack
         DEALER,
         LIQUIDAR_APUESTAS,
         SEGURO,
-        MENU
+        MENU,
+        FINAL_SCORE
     };
 } // namespace blackjack
 

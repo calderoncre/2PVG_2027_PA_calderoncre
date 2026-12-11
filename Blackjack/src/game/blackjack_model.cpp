@@ -76,6 +76,14 @@ namespace blackjack
         table_settings.seed = 16; // posteriormente rand();
     }
 
+    void BlackjackModel::configurarPuesto(int seat, bool ocupado)
+    {
+        if (ocupado)
+            seats[seat].chips = table_settings.starting_chips;
+        else
+            seats[seat].chips = 0;
+    }
+
     void BlackjackModel::addCardtoPlayer(Card card, int seat, int hand)
     {
         seats[seat].hand[hand].cards.push_back(card);
@@ -145,12 +153,12 @@ namespace blackjack
 
     int BlackjackModel::minBet() const
     {
-        return 5;
+        return 10;
     }
 
     int BlackjackModel::maxBet() const
     {
-        return 100;
+        return 500;
     }
 
     int BlackjackModel::cardsLeftInShoe() const
@@ -489,9 +497,12 @@ namespace blackjack
             new_hand.state.bet = apuesta;
 
             seats[seat].hand.push_back(new_hand);
-
             Card card = extractLastCard(pile_deck);
             addCardtoPlayer(card, seat, hand);
+
+            // sin esta comprobacion en 10 + 10 por ejemplo, separaría y en la primera mano recibo As (21) y todavia podria pulsar hit. error, debe acabar
+            HandState actualizada = this->hand(seat, hand);
+            seats[seat].hand[hand].state.finished = model_rules.endsTurn(actualizada);
             return true;
         }
 
@@ -590,6 +601,39 @@ namespace blackjack
                 }
             }
         }
+    }
+
+    void BlackjackModel::reiniciarPartida()
+    {
+        for (int i = 0; i < kMaxSeats; ++i)
+        {
+            seats[i].hand.clear();
+            seats[i].chips = 0;
+            seats[i].apuesta_seguro = 0;
+            seats[i].resultado_seguro = 0;
+            current_playing[i] = 0;
+        }
+
+        pile_deck.clear();
+        discard_deck.clear();
+        up_dcards.clear();
+        hidden_dcards.clear();
+
+        while (!pending_events.empty())
+            pending_events.pop();
+
+        turno = 0;
+        hand_count = 0;
+        n_active_players = 0;
+        current_vuelta = 0;
+        current_spot = 0;
+
+        players_waiting = true;
+        ronda_liquidada = false;
+        need_to_shuffle = true;
+        marcar_corte = false;
+
+        initDealerCards(4); // Las mismas cuatro barajas del constructor.
     }
 
     void BlackjackModel::addAllCardsToDiscardDeck_atRoundEnded()

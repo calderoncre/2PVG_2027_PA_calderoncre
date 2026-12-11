@@ -60,6 +60,7 @@ namespace blackjack
         bool dealerHasBlackjack() const;
 
     public:
+        void configurarPuesto(int seat, bool vacio);
         int getInsuranceBet(int seat) const;
         bool comprobarCorte() const;
         void setRondaLiquidada(bool estado);
@@ -73,13 +74,14 @@ namespace blackjack
         void reiniciarHandCount();
         bool hasHandsDepedingOnDealer();
         bool getMarcarCorte() const;
+        void reiniciarPartida();
 
         BlackjackModel(const IRules &rules) : model_rules(rules), turno{0}, hand_count{0}, players_waiting{true}, ronda_liquidada{false}, need_to_shuffle{true}, marcar_corte{false}
         {
             initTableSettings();
             for (int i = 0; i < kMaxSeats; i++)
             {
-                seats[i].chips = table_settings.starting_chips;
+                seats[i].chips = 0;
                 seats[i].apuesta_seguro = 0;
                 seats[i].resultado_seguro = 0;
             }

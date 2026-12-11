@@ -2,10 +2,13 @@
 #ifndef ESAT_VIEW_HPP
 #define ESAT_VIEW_HPP
 #include <cassert>
+#include <vector>
 #include "esat/sprite.h"
 #include "esat/window.h"
 #include "blackjack/iview.hpp"
 #include "blackjack/card.hpp"
+#include "../game/tipo_puesto.hpp"
+#include "../game/resultado_jugador.hpp"
 using namespace blackjack;
 namespace blackjack
 {
@@ -14,7 +17,7 @@ namespace blackjack
     public:
         EsatView() : selected_chip{-1}, selected_player_spot{-1}, puede_repartir{false}, turn{0},
                      action_Selected{Action::None}, backside_card_sprite{nullptr}, background_card_sprite{nullptr},
-                     popup_panel{nullptr}, in_insurance_menu{false}, insurance_answer{Answer::None}, seted_players{0}, seted_bots{0}, menu_setted_right{false}
+                     popup_panel{nullptr}, in_insurance_menu{false}, insurance_answer{Answer::None}, seted_players{0}, seted_bots{0}, seted_rounds{20}, menu_setted_right{false}
         {
             setEsatText();
             LoadSprites();
@@ -53,11 +56,13 @@ namespace blackjack
         bool hasBetSelection() const;
         int getPlayers_SettedOnMENU() const;
         int getBotsSettedOnMENU() const;
+        int getRoundsSettedMENU() const;
 
         void printMENU() const;
         void printAPUESTAS(const int *bets) const;
         void printREPARTOS(const ITable &table) const;
         void printJUEGO(const ITable &table) const;
+        void printFINAL_SCORE(std::vector<ResultadoJugador> clasificaciones) const;
         void updateMENU();
         void updateAPUESTAS();
         void updateJUEGO();
@@ -66,6 +71,7 @@ namespace blackjack
         void setInsuranceBet(int seat, int importe);
         void printEachPlayerChips(const ITable &table) const;
         bool get_MenuSettedRight() const;
+        void setPuestoTipo(int seat, Puesto tipo);
 
         //! overrides
         virtual int chooseRules(const IRules *const *rules, int count) override;
@@ -76,6 +82,7 @@ namespace blackjack
         bool quit() const override;
         void onEvent(const GameEvent &event, const ITable &table) override;
         Move getActionSelected() const;
+        void reiniciarPartida();
 
     private:
         static const int n_chips_types = 5;
@@ -84,7 +91,7 @@ namespace blackjack
         esat::SpriteHandle card_animation_frames[4][4][8]{};
         esat::SpriteHandle button_sprites[8]{};
         esat::SpriteHandle chips_sprites[n_chips_types]{};
-
+        esat::SpriteHandle fichas_referencia_PB[2]{};
         esat::SpriteHandle sprites_fireworks[3][9]{};
         esat::SpriteHandle sprite_sheet[4]{};
         esat::SpriteHandle sprite_explosion[9]{};
@@ -93,14 +100,16 @@ namespace blackjack
         esat::SpriteHandle background_card_sprite = nullptr;
         esat::SpriteHandle popup_panel = nullptr;
         esat::SpriteHandle logo_sprite = nullptr;
+        esat::SpriteHandle final_score_sprite = nullptr;
         esat::SpriteHandle arrows_menu_sprite[2]{}; // 0 left 1 right
 
         int seted_players;
         int seted_bots;
+        int seted_rounds;
         esat::SpriteHandle chip_stack_sprite = nullptr;
         esat::Vec2 spot_pos[7]{};
         esat::Vec2 button_pos[7]{};
-        esat::Vec2 menu_elements_pos[3]{};
+        esat::Vec2 menu_elements_pos[4]{};
         int selected_chip;        // -1 ninguna
         int selected_player_spot; // -1 ninguno
         bool puede_repartir;
@@ -108,10 +117,13 @@ namespace blackjack
         float win_width;
         float win_height;
         int turn;
+
         Move action_Selected;
         Answer insurance_answer;
         bool in_insurance_menu;
         int apuestas_insurance[7] = {};
+
+        Puesto tipo_puestos[7] = {};
 
         double explosion_start[7] = {};
         bool explosion_active[7] = {};
@@ -131,6 +143,7 @@ namespace blackjack
         void printTotalChipsAmount(const ITable &table) const;
         const char *value_to_char(blackjack::Rank valor) const;
         const char *suit_to_char(blackjack::Suit suit) const;
+        void drawTipoPuestos() const;
 
         void LoadSprites();
         void ReleaseSprites();
