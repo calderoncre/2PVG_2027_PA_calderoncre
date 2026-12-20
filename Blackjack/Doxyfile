@@ -1,6 +1,6 @@
 # API documentation. Run generate_docs.bat (or generate_docs.sh); open doc/html/index.html.
 PROJECT_NAME     = "Blackjack"
-INPUT            = include player src
+INPUT            = include player src deps/bots/include/bots/calita_bot.hpp
 RECURSIVE        = YES
 OUTPUT_DIRECTORY = doc
 GENERATE_LATEX   = NO

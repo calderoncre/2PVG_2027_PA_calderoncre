@@ -1,13 +1,17 @@
+/** @file tipo_puesto.hpp
+ * @brief Occupant types for a table seat.
+ */
 #pragma once
 
 namespace blackjack
 {
-    enum class Puesto
+    /** @brief Occupant types for a table seat. */
+    enum class SeatType
     {
-        Empty,
-        Human,
-        Bot,
-        Dumb_bot,
-        Smart_bot
+        kEmpty,
+        kHuman,
+        kBot,
+        kDumb_bot,
+        kSmart_bot
     };
 }

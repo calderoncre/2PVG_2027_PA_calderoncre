@@ -2,38 +2,38 @@
 
 using namespace blackjack;
 //! HUMAN
-void Human_Player::setInsurance(Answer respuesta)
+void HumanPlayer::setInsurance(Answer respuesta)
 {
     wanted_insurance = respuesta;
 }
-void Human_Player::setMove(Move movimiento)
+void HumanPlayer::setMove(Move movimiento)
 {
     wanted_move = movimiento;
 }
-void Human_Player::setBet(int cantidad)
+void HumanPlayer::setBet(int cantidad)
 {
     wanted_bet = cantidad;
 }
 
-const char *Human_Player::name() const
+const char *HumanPlayer::name() const
 {
     return "Chiquitin valentin";
 }
-int Human_Player::bet(const ITable &table, int seat)
+int HumanPlayer::bet(const ITable &, int)
 {
     int cantidad = wanted_bet;
     wanted_bet = kBetPending;
     return cantidad;
 }
 
-Answer Human_Player::insurance(const ITable &table, int seat)
+Answer HumanPlayer::insurance(const ITable &, int)
 {
     Answer respuesta = wanted_insurance;
     wanted_insurance = Answer::None;
     return respuesta;
 }
 
-Move Human_Player::play(const ITable &table, int seat, int hand, const HandState &state, std::span<const Card> dealer_up)
+Move HumanPlayer::play(const ITable &, int, int, const HandState &, std::span<const Card>)
 {
     Move movimiento = wanted_move;
     wanted_move.action = Action::None;

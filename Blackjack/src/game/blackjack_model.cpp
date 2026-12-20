@@ -8,23 +8,23 @@ namespace blackjack
     //  los eventos los emites desde la view
     //  el futuro player escuchará eventos
 
-    int BlackjackModel::getTurn() const
+    int BlackjackModel::get_turn() const
     {
-        return turno;
+        return turn_;
     }
-    int BlackjackModel::getnActivePlayers() const
+    int BlackjackModel::get_n_active_players() const
     {
-        return n_active_players;
+        return n_active_players_;
     }
-    int BlackjackModel::getInsuranceBet(int seat) const
+    int BlackjackModel::get_insurance_bet(int seat) const
     {
-        return seats[seat].apuesta_seguro;
+        return seats_[seat].insurance_bet;
     }
     bool BlackjackModel::substractChips(int quantity, int seat)
     {
-        if (seats[seat].chips >= quantity && seats[seat].chips > 0)
+        if (seats_[seat].chips >= quantity && seats_[seat].chips > 0)
         {
-            seats[seat].chips -= quantity;
+            seats_[seat].chips -= quantity;
             return true;
         }
         else
@@ -42,12 +42,12 @@ namespace blackjack
                     Rank rank = static_cast<Rank>(i + 1);
                     Suit suit = static_cast<Suit>(j);
                     Card card(rank, suit);
-                    pile_deck.emplace_back(rank, suit);
+                    pile_deck_.emplace_back(rank, suit);
                 }
             }
         }
 
-        printf("cartas añadidas: %d\n", static_cast<int>(pile_deck.size()));
+        printf("cartas añadidas: %d\n", static_cast<int>(pile_deck_.size()));
     }
 
     HandState BlackjackModel::initPlayerHand()
@@ -68,25 +68,25 @@ namespace blackjack
 
     void BlackjackModel::initTableSettings()
     {
-        table_settings.max_bet = maxBet();
-        table_settings.min_bet = minBet();
+        table_settings_.max_bet = maxBet();
+        table_settings_.min_bet = minBet();
         // ojo con esto  antes estaba a 0 y 0
-        table_settings.seat_count = kMaxSeats;
-        table_settings.starting_chips = 1000;
-        table_settings.seed = 16; // posteriormente rand();
+        table_settings_.seat_count = kMaxSeats;
+        table_settings_.starting_chips = 1000;
+        table_settings_.seed = 16; // posteriormente rand();
     }
 
-    void BlackjackModel::configurarPuesto(int seat, bool ocupado)
+    void BlackjackModel::configureSeat(int seat, bool ocupado)
     {
         if (ocupado)
-            seats[seat].chips = table_settings.starting_chips;
+            seats_[seat].chips = table_settings_.starting_chips;
         else
-            seats[seat].chips = 0;
+            seats_[seat].chips = 0;
     }
 
     void BlackjackModel::addCardtoPlayer(Card card, int seat, int hand)
     {
-        seats[seat].hand[hand].cards.push_back(card);
+        seats_[seat].hand[hand].cards.push_back(card);
         HandState mano = this->hand(seat, hand);
         //! pushear evento
         if (handValue(mano.cards) > 21)
@@ -96,7 +96,7 @@ namespace blackjack
             event.seat = seat;
             event.hand = hand;
 
-            pending_events.push(event);
+            pending_events_.push(event);
         }
         if (handValue(mano.cards) == 21)
         {
@@ -105,7 +105,7 @@ namespace blackjack
             event.seat = seat;
             event.hand = hand;
 
-            pending_events.push(event);
+            pending_events_.push(event);
         }
     }
 
@@ -113,22 +113,22 @@ namespace blackjack
     {
         if (vuelta > 2)
             return;
-        if (model_rules.openingDealerCard(vuelta) == OpeningCard::None)
+        if (model_rules_.openingDealerCard(vuelta) == OpeningCard::None)
             return;
-        if (model_rules.openingDealerCard(vuelta) == OpeningCard::FaceDown)
-            hidden_dcards.push_back(card);
-        else if (model_rules.openingDealerCard(vuelta) == OpeningCard::FaceUp)
-            up_dcards.push_back(card);
+        if (model_rules_.openingDealerCard(vuelta) == OpeningCard::FaceDown)
+            hidden_dcards_.push_back(card);
+        else if (model_rules_.openingDealerCard(vuelta) == OpeningCard::FaceUp)
+            up_dcards_.push_back(card);
     }
 
-    bool BlackjackModel::getMarcarCorte() const
+    bool BlackjackModel::get_mark_cut() const
     {
-        return marcar_corte;
+        return mark_cut_;
     }
 
     Card BlackjackModel::extractLastCard(std::vector<Card> &deck)
     {
-        if (&deck == &pile_deck)
+        if (&deck == &pile_deck_)
             onEmptyPileDeck();
 
         assert(!deck.empty());
@@ -139,16 +139,16 @@ namespace blackjack
 
     Card BlackjackModel::extractCard(int index) // ! quitar no se usa de momento
     {
-        assert(index >= 0 && index < static_cast<int>(pile_deck.size()));
-        Card card = pile_deck[index];
-        pile_deck.erase(pile_deck.begin() + index);
+        assert(index >= 0 && index < static_cast<int>(pile_deck_.size()));
+        Card card = pile_deck_[index];
+        pile_deck_.erase(pile_deck_.begin() + index);
         return card;
     }
 
     //! ITable
     const char *BlackjackModel::rulesName() const
     {
-        return "";
+        return model_rules_.name();
     }
 
     int BlackjackModel::minBet() const
@@ -163,7 +163,7 @@ namespace blackjack
 
     int BlackjackModel::cardsLeftInShoe() const
     {
-        return static_cast<int>(pile_deck.size());
+        return static_cast<int>(pile_deck_.size());
     }
 
     int BlackjackModel::seatCount() const
@@ -173,32 +173,32 @@ namespace blackjack
 
     void BlackjackModel::set_active_players()
     {
-        n_active_players = 0;
+        n_active_players_ = 0;
         int index = -1;
         for (int seat = 0; seat < seatCount(); ++seat)
         {
-            if (!seats[seat].hand.empty())
+            if (!seats_[seat].hand.empty())
             {
                 ++index;
-                current_playing[index] = seat;
-                ++n_active_players;
+                current_playing_[index] = seat;
+                ++n_active_players_;
             }
         }
     }
 
     int BlackjackModel::chips(int seat) const
     {
-        return seats[seat].chips;
+        return seats_[seat].chips;
     }
 
     int BlackjackModel::handCount(int seat) const
     {
-        return static_cast<int>(seats[seat].hand.size());
+        return static_cast<int>(seats_[seat].hand.size());
     }
 
     HandState BlackjackModel::hand(int seat, int hand) const
     {
-        const HandData &data = seats[seat].hand[hand];
+        const HandData &data = seats_[seat].hand[hand];
         HandState result = data.state;
         result.cards = std::span<const Card>(data.cards); // cargo mi data en su span para poder consultar
         return result;
@@ -206,20 +206,20 @@ namespace blackjack
 
     int BlackjackModel::dealerHiddenCount() const
     {
-        return static_cast<int>(hidden_dcards.size());
+        return static_cast<int>(hidden_dcards_.size());
     }
 
     int BlackjackModel::insuranceResult(int seat) const
     {
-        return seats[seat].resultado_seguro;
+        return seats_[seat].insurance_result;
     }
 
     std::span<const Card> BlackjackModel::dealerUpCards() const
     {
-        return std::span<const Card>(up_dcards);
+        return std::span<const Card>(up_dcards_);
     }
 
-    BuyRange BlackjackModel::buyRange(int seat, int hand) const
+    BuyRange BlackjackModel::buyRange(int, int) const
     {
         return {1, 0};
     }
@@ -227,20 +227,20 @@ namespace blackjack
     //! IModel
     void BlackjackModel::startRound(const int *bets)
     {
-        addAllCardsToDiscardDeck_atRoundEnded(); // antes del clear
-        current_vuelta = 0;
-        current_spot = 0;
-        turno = 0;
-        hand_count = 0;
-        hidden_dcards.clear();
-        up_dcards.clear();
-        if (comprobarCorte())
-            marcar_corte = true;
+        discardRoundCards(); // antes del clear
+        current_vuelta_ = 0;
+        current_spot_ = 0;
+        turn_ = 0;
+        hand_count_ = 0;
+        hidden_dcards_.clear();
+        up_dcards_.clear();
+        if (checkMarkCut())
+            mark_cut_ = true;
         for (int i = 0; i < kMaxSeats; i++)
         {
-            seats[i].hand.clear();
-            seats[i].apuesta_seguro = 0;
-            seats[i].resultado_seguro = 0;
+            seats_[i].hand.clear();
+            seats_[i].insurance_bet = 0;
+            seats_[i].insurance_result = 0;
 
             if (bets[i] < minBet() || bets[i] > maxBet() || bets[i] % 2 != 0)
                 continue;
@@ -251,64 +251,64 @@ namespace blackjack
             HandData tmp_hand{};
             tmp_hand.state.stake = bets[i];
             tmp_hand.state.bet = bets[i];
-            seats[i].hand.push_back(tmp_hand);
-            printf("sitio: %d, chips: %d\n", i, seats[i].chips);
+            seats_[i].hand.push_back(tmp_hand);
+            printf("sitio: %d, chips: %d\n", i, seats_[i].chips);
         }
-        if (need_to_shuffle)
+        if (need_to_shuffle_)
         {
-            std::shuffle(pile_deck.begin(), pile_deck.end(), generator);
-            need_to_shuffle = false;
+            std::shuffle(pile_deck_.begin(), pile_deck_.end(), generator_);
+            need_to_shuffle_ = false;
         }
-        if (marcar_corte)
+        if (mark_cut_)
         {
-            while (!discard_deck.empty())
+            while (!discard_deck_.empty())
             {
-                Card card_to_pile = extractLastCard(discard_deck);
-                pile_deck.push_back(card_to_pile);
+                Card card_to_pile = extractLastCard(discard_deck_);
+                pile_deck_.push_back(card_to_pile);
             }
-            std::shuffle(pile_deck.begin(), pile_deck.end(), generator);
-            marcar_corte = false;
+            std::shuffle(pile_deck_.begin(), pile_deck_.end(), generator_);
+            mark_cut_ = false;
         }
         set_active_players(); // setear jugadores activos en esta ronda
     }
     void BlackjackModel::onEmptyPileDeck()
     {
-        if (!pile_deck.empty())
+        if (!pile_deck_.empty())
             return;
-        while (!discard_deck.empty())
+        while (!discard_deck_.empty())
         {
-            pile_deck.push_back(discard_deck.back());
-            discard_deck.pop_back();
+            pile_deck_.push_back(discard_deck_.back());
+            discard_deck_.pop_back();
         }
-        std::shuffle(pile_deck.begin(), pile_deck.end(), generator);
-        marcar_corte = true; // para recordar que al empezar la siguiente ronda toca reunir y barajar todo, aunque hayan mas de 52 cards
+        std::shuffle(pile_deck_.begin(), pile_deck_.end(), generator_);
+        mark_cut_ = true; // para recordar que al empezar la siguiente ronda toca reunir y barajar todo, aunque hayan mas de 52 cards
     }
     bool BlackjackModel::dealNext()
     {
         //! Falta Consultar openingDealerCard(current_vuelta) para saber si el dealer recibe carta y si va visible u oculta.
         //! Registrar los eventos de las cartas repartidas
 
-        while (current_vuelta < 2)
+        while (current_vuelta_ < 2)
         {
-            if (current_spot < kMaxSeats)
+            if (current_spot_ < kMaxSeats)
             {
-                const int seat = current_spot;
-                ++current_spot; // para el siguiente ya lo preparo
-                if (seats[seat].hand.empty())
+                const int seat = current_spot_;
+                ++current_spot_; // para el siguiente ya lo preparo
+                if (seats_[seat].hand.empty())
                     continue;
 
                 // extraer carta
-                Card card = extractLastCard(pile_deck);
+                Card card = extractLastCard(pile_deck_);
                 addCardtoPlayer(card, seat, 0);
                 // repartir si corresponde
                 return true;
             }
             // repartir al dealer
-            Card card = extractLastCard(pile_deck);
-            addCardtoDealer(card, current_vuelta);
+            Card card = extractLastCard(pile_deck_);
+            addCardtoDealer(card, current_vuelta_);
             // preparar la siguiente vuelta
-            current_spot = 0;
-            ++current_vuelta;
+            current_spot_ = 0;
+            ++current_vuelta_;
             return true;
         }
         return false;
@@ -317,13 +317,13 @@ namespace blackjack
     bool BlackjackModel::dealerHasBlackjack() const
     {
         // blackjack natural son dos cartas, ninguna más
-        if (up_dcards.size() + hidden_dcards.size() != 2)
+        if (up_dcards_.size() + hidden_dcards_.size() != 2)
             return false;
         bool has_ace = false;
         bool has_ten = false;
 
         // comprobar cartas visibles
-        for (const Card &card : up_dcards)
+        for (const Card &card : up_dcards_)
         {
             if (card.rank == Rank::Ace)
                 has_ace = true;
@@ -338,7 +338,7 @@ namespace blackjack
         }
 
         // cartas ocultas
-        for (const Card &card : hidden_dcards)
+        for (const Card &card : hidden_dcards_)
         {
             if (card.rank == Rank::Ace)
                 has_ace = true;
@@ -355,19 +355,19 @@ namespace blackjack
         return has_ace && has_ten;
     }
 
-    void BlackjackModel::avanzarTurno()
+    void BlackjackModel::advanceTurn()
     {
-        assert(turno >= 0 && turno <= 7 && "turno fuera de rango");
-        hand_count = 0;
-        ++turno;
+        assert(turn_ >= 0 && turn_ <= 7 && "turno fuera de rango");
+        hand_count_ = 0;
+        ++turn_;
     }
 
-    bool BlackjackModel::avanzarMano(int seat)
+    bool BlackjackModel::advanceHand(int seat)
     {
         // si existe mano posible para avanzar
-        if (hand_count + 1 < static_cast<int>(seats[seat].hand.size()))
+        if (hand_count_ + 1 < static_cast<int>(seats_[seat].hand.size()))
         {
-            ++hand_count;
+            ++hand_count_;
             return true;
         }
         return false;
@@ -378,7 +378,7 @@ namespace blackjack
         if (seat < 0 || seat >= seatCount())
             return false;
         // consulta las reglas y comprueba que ese puesto participa y tiene fichas suficientes
-        if (!model_rules.offersInsurance(up_dcards))
+        if (!model_rules_.offersInsurance(up_dcards_))
             return false;
         // no participa
         if (handCount(seat) == 0)
@@ -386,23 +386,23 @@ namespace blackjack
         HandState mano = this->hand(seat, 0);
         int coste_seguro = mano.stake / 2; // conservar al menos la mirad de lo apostado
 
-        return seats[seat].chips >= coste_seguro;
+        return seats_[seat].chips >= coste_seguro;
     }
 
     void BlackjackModel::takeInsurance(int seat)
     {
         //  * @brief Places the insurance side bet: half the stake (R14).
         //  * @param seat A seat for which insuranceOffered() is true.
-        if (seats[seat].apuesta_seguro > 0)
+        if (seats_[seat].insurance_bet > 0)
             return;
         // calcular el importe del seguro
-        int cantidad_seguro = seats[seat].hand[0].state.stake / 2;
+        int cantidad_seguro = seats_[seat].hand[0].state.stake / 2;
 
         // descontar las fichas del playeer
         if (!substractChips(cantidad_seguro, seat))
             return;
         // registrar la apuesta del seguro
-        seats[seat].apuesta_seguro = cantidad_seguro;
+        seats_[seat].insurance_bet = cantidad_seguro;
     }
 
     PeekResult BlackjackModel::peek()
@@ -422,13 +422,13 @@ namespace blackjack
             // 3 si la necesita
             //    extraer carta de pile_deck
             //    añadir carta a la mano del jugador
-            Card card = extractLastCard(pile_deck);
+            Card card = extractLastCard(pile_deck_);
             addCardtoPlayer(card, seat, hand);
         }
         // 4 comprobar si la mano debe finalizar
         HandState actualizada = this->hand(seat, hand);
-        seats[seat].hand[hand].state.finished =
-            model_rules.endsTurn(actualizada);
+        seats_[seat].hand[hand].state.finished =
+            model_rules_.endsTurn(actualizada);
     }
 
     bool BlackjackModel::apply(int seat, int hand, const Move &move)
@@ -443,52 +443,52 @@ namespace blackjack
 
         case Action::Hit:
         {
-            Card card_to_deal = extractLastCard(pile_deck);
+            Card card_to_deal = extractLastCard(pile_deck_);
             addCardtoPlayer(card_to_deal, seat, hand);
             HandState tmp_hand = this->hand(seat, hand);
-            if (model_rules.endsTurn(tmp_hand))
-                seats[seat].hand[hand].state.finished = true;
+            if (model_rules_.endsTurn(tmp_hand))
+                seats_[seat].hand[hand].state.finished = true;
             return true;
         }
 
         case Action::Stand:
-            seats[seat].hand[hand].state.finished = true;
+            seats_[seat].hand[hand].state.finished = true;
             return true;
 
         case Action::Double:
         {
-            const int apuesta = seats[seat].hand[hand].state.bet;
+            const int apuesta = seats_[seat].hand[hand].state.bet;
             if (!substractChips(apuesta, seat))
                 return false;
 
-            seats[seat].hand[hand].state.bet *= 2;
-            seats[seat].hand[hand].state.doubled = true;
+            seats_[seat].hand[hand].state.bet *= 2;
+            seats_[seat].hand[hand].state.doubled = true;
 
-            Card card = extractLastCard(pile_deck);
+            Card card = extractLastCard(pile_deck_);
             addCardtoPlayer(card, seat, hand);
             HandState tmp_hand = this->hand(seat, hand);
-            if (model_rules.endsTurn(tmp_hand))
-                seats[seat].hand[hand].state.finished = true;
+            if (model_rules_.endsTurn(tmp_hand))
+                seats_[seat].hand[hand].state.finished = true;
             return true;
         }
 
         case Action::Split:
         {
             // cobrar apuesta
-            const int apuesta = seats[seat].hand[hand].state.bet;
+            const int apuesta = seats_[seat].hand[hand].state.bet;
             if (!substractChips(apuesta, seat))
                 return false;
-            const bool son_ases = seats[seat].hand[hand].cards[0].rank == Rank::Ace;
+            const bool son_ases = seats_[seat].hand[hand].cards[0].rank == Rank::Ace;
 
             // la magia
-            HandData new_hand = seats[seat].hand[hand];
+            HandData new_hand = seats_[seat].hand[hand];
             new_hand.cards.erase(new_hand.cards.begin());
-            seats[seat].hand[hand].cards.pop_back();
+            seats_[seat].hand[hand].cards.pop_back();
             // marcar como divididas
             // from split , from aces activar
-            seats[seat].hand[hand].state.from_split = true;
-            seats[seat].hand[hand].state.split_aces = son_ases;
-            seats[seat].hand[hand].state.finished = false;
+            seats_[seat].hand[hand].state.from_split = true;
+            seats_[seat].hand[hand].state.split_aces = son_ases;
+            seats_[seat].hand[hand].state.finished = false;
 
             new_hand.state.from_split = true;
             new_hand.state.split_aces = son_ases;
@@ -496,13 +496,13 @@ namespace blackjack
             new_hand.state.stake = apuesta;
             new_hand.state.bet = apuesta;
 
-            seats[seat].hand.push_back(new_hand);
-            Card card = extractLastCard(pile_deck);
+            seats_[seat].hand.push_back(new_hand);
+            Card card = extractLastCard(pile_deck_);
             addCardtoPlayer(card, seat, hand);
 
             // sin esta comprobacion en 10 + 10 por ejemplo, separaría y en la primera mano recibo As (21) y todavia podria pulsar hit. error, debe acabar
             HandState actualizada = this->hand(seat, hand);
-            seats[seat].hand[hand].state.finished = model_rules.endsTurn(actualizada);
+            seats_[seat].hand[hand].state.finished = model_rules_.endsTurn(actualizada);
             return true;
         }
 
@@ -517,39 +517,39 @@ namespace blackjack
         const HandState &hand_ = this->hand(seat, hand);
         if (hand_.finished || action == Action::None)
             return false;
-        return (model_rules.isAllowed(hand_, chips(seat), handCount(seat), action));
+        return (model_rules_.isAllowed(hand_, chips(seat), handCount(seat), action));
     }
-    void BlackjackModel::reiniciarHandCount()
+    void BlackjackModel::resetHandCount()
     {
-        hand_count = 0;
+        hand_count_ = 0;
     }
 
-    SeatState BlackjackModel::getSeat(int seat) const
+    SeatState BlackjackModel::get_seat(int seat) const
     {
-        return seats[seat];
+        return seats_[seat];
     }
 
     bool BlackjackModel::playDealer()
     {
         // turn up card/s
-        if (!hidden_dcards.empty())
+        if (!hidden_dcards_.empty())
         {
             // paso al carta de hidden cards a up cards
-            Card card = hidden_dcards.back();
-            hidden_dcards.pop_back();
-            up_dcards.push_back(card);
+            Card card = hidden_dcards_.back();
+            hidden_dcards_.pop_back();
+            up_dcards_.push_back(card);
             return true;
         }
         // draw card mientras pueda
-        if (model_rules.dealerDraws(up_dcards, hasHandsDepedingOnDealer()))
+        if (model_rules_.dealerDraws(up_dcards_, hasHandsDependingOnDealer()))
         {
-            up_dcards.push_back(extractLastCard(pile_deck));
+            up_dcards_.push_back(extractLastCard(pile_deck_));
             return true;
         }
         return false;
     }
 
-    bool BlackjackModel::hasHandsDepedingOnDealer()
+    bool BlackjackModel::hasHandsDependingOnDealer()
     {
         // por cada asiento
         for (int i = 0; i < seatCount(); i++)
@@ -558,7 +558,7 @@ namespace blackjack
             for (int j = 0; j < handCount(i); j++)
             {
                 HandState mano = this->hand(i, j);
-                if (!model_rules.decidedBeforeDealer(mano)) // de momento si no es > 21
+                if (!model_rules_.decidedBeforeDealer(mano)) // de momento si no es > 21
                     return true;
             }
         }
@@ -578,65 +578,65 @@ namespace blackjack
                 // consultar las reglas para determinar
                 //    el resultado de la mano
                 // calcular ganancias y pérdidas
-                int pago = model_rules.payout(mano, up_dcards);
+                int pago = model_rules_.payout(mano, up_dcards_);
 
                 // guardar el resultado
                 //    seats[seat].hand[i].state.result
-                seats[seat].hand[i].state.result = pago - mano.bet;
+                seats_[seat].hand[i].state.result = pago - mano.bet;
                 // actualizar las fichas del jugador
-                seats[seat].chips += pago;
+                seats_[seat].chips += pago;
             }
             // ! liquidar el seguro de este jugador (de momento no hay seguro)
-            if (seats[seat].apuesta_seguro > 0)
+            if (seats_[seat].insurance_bet > 0)
             {
-                int cant_seguro = seats[seat].apuesta_seguro;
+                int cant_seguro = seats_[seat].insurance_bet;
                 if (dealer_blackjack)
                 {
-                    seats[seat].resultado_seguro = cant_seguro * 2;
-                    seats[seat].chips += cant_seguro * 3;
+                    seats_[seat].insurance_result = cant_seguro * 2;
+                    seats_[seat].chips += cant_seguro * 3;
                 }
                 else
                 {
-                    seats[seat].resultado_seguro = -cant_seguro;
+                    seats_[seat].insurance_result = -cant_seguro;
                 }
             }
         }
     }
 
-    void BlackjackModel::reiniciarPartida()
+    void BlackjackModel::restartGame()
     {
         for (int i = 0; i < kMaxSeats; ++i)
         {
-            seats[i].hand.clear();
-            seats[i].chips = 0;
-            seats[i].apuesta_seguro = 0;
-            seats[i].resultado_seguro = 0;
-            current_playing[i] = 0;
+            seats_[i].hand.clear();
+            seats_[i].chips = 0;
+            seats_[i].insurance_bet = 0;
+            seats_[i].insurance_result = 0;
+            current_playing_[i] = 0;
         }
 
-        pile_deck.clear();
-        discard_deck.clear();
-        up_dcards.clear();
-        hidden_dcards.clear();
+        pile_deck_.clear();
+        discard_deck_.clear();
+        up_dcards_.clear();
+        hidden_dcards_.clear();
 
-        while (!pending_events.empty())
-            pending_events.pop();
+        while (!pending_events_.empty())
+            pending_events_.pop();
 
-        turno = 0;
-        hand_count = 0;
-        n_active_players = 0;
-        current_vuelta = 0;
-        current_spot = 0;
+        turn_ = 0;
+        hand_count_ = 0;
+        n_active_players_ = 0;
+        current_vuelta_ = 0;
+        current_spot_ = 0;
 
-        players_waiting = true;
-        ronda_liquidada = false;
-        need_to_shuffle = true;
-        marcar_corte = false;
+        players_waiting_ = true;
+        round_settled_ = false;
+        need_to_shuffle_ = true;
+        mark_cut_ = false;
 
         initDealerCards(4); // Las mismas cuatro barajas del constructor.
     }
 
-    void BlackjackModel::addAllCardsToDiscardDeck_atRoundEnded()
+    void BlackjackModel::discardRoundCards()
     {
         // cartas de lo jugadores
         for (int seat = 0; seat < seatCount(); seat++)
@@ -647,7 +647,7 @@ namespace blackjack
                 for (const Card &card : mano.cards)
                 {
                     if (!mano.cards.empty())
-                        discard_deck.push_back(card);
+                        discard_deck_.push_back(card);
                 }
             }
         }
@@ -655,55 +655,55 @@ namespace blackjack
         for (const Card &card : dealerUpCards())
         {
             if (!dealerUpCards().empty())
-                discard_deck.push_back(card);
+                discard_deck_.push_back(card);
         }
         for (const Card &card : dealerHiddenCards())
         {
             if (!dealerHiddenCards().empty())
-                discard_deck.push_back(card);
+                discard_deck_.push_back(card);
         }
     }
-    bool BlackjackModel::comprobarCorte() const
+    bool BlackjackModel::checkMarkCut() const
     {
-        return static_cast<int>(pile_deck.size()) <= 52;
+        return static_cast<int>(pile_deck_.size()) <= 52;
     }
 
     std::span<const Card> BlackjackModel::dealerHiddenCards() const
     {
-        return hidden_dcards;
+        return hidden_dcards_;
     }
 
-    void BlackjackModel::setRondaLiquidada(bool estado)
+    void BlackjackModel::set_round_settled(bool estado)
     {
-        ronda_liquidada = estado;
+        round_settled_ = estado;
     }
 
-    bool BlackjackModel::getRondaLiquidada() const
+    bool BlackjackModel::get_round_settled() const
     {
-        return ronda_liquidada;
+        return round_settled_;
     }
 
     bool BlackjackModel::popEvent(ModelEvent *event)
     {
-        if (pending_events.empty())
+        if (pending_events_.empty())
             return false;
 
-        *event = pending_events.front(); // consultar el primer evento pendinete
-        pending_events.pop();
+        *event = pending_events_.front(); // consultar el primer evento pendinete
+        pending_events_.pop();
 
         return true;
     }
 
     int BlackjackModel::currentSeat() const
     {
-        if (turno < 0 || turno >= n_active_players)
+        if (turn_ < 0 || turn_ >= n_active_players_)
             return -1;
-        return current_playing[turno];
+        return current_playing_[turn_];
     }
 
     int BlackjackModel::currentHand() const
     {
-        return hand_count;
+        return hand_count_;
     }
 
 }

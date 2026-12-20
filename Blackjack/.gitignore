@@ -3,5 +3,7 @@ bin/
 .vs/
 imgui.ini
 .DS_Store
-doc/
+doc/*
+!doc/html/
+!doc/html/**
 tools/doxygen/

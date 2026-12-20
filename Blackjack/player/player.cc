@@ -1,13 +1,12 @@
-#include "../src/game/human_player.hpp"
-#include "../deps/bots/include/bots/calita_bot.hpp"
-#include "../src/game/hand_value.hpp"
+#include "bots/calita_bot.hpp"
+#include <cstdio>
 using namespace blackjack;
 //! BOT
-const char *Bot_Player::name() const
+const char *BotPlayer::name() const
 {
     return "calita bot";
 }
-int Bot_Player::bet(const ITable &table, int seat)
+int BotPlayer::bet(const ITable &table, int seat)
 {
     const float true_count = getTrueCount(table);
     int multiplier = 1;
@@ -32,15 +31,15 @@ int Bot_Player::bet(const ITable &table, int seat)
     if (amount < table.minBet())
         return kSitOut;
 
-    printf("BOT %d | RC: %d | TC: %.2f | Cards: %d | Bet: %d\n", seat, running_count, true_count, table.cardsLeftInShoe(), amount);
+    printf("BOT %d | RC: %d | TC: %.2f | Cards: %d | Bet: %d\n", seat, running_count_, true_count, table.cardsLeftInShoe(), amount);
     return amount;
 }
 
-Answer Bot_Player::insurance(const ITable &table, int seat)
+Answer BotPlayer::insurance(const ITable &, int)
 {
     return Answer::No;
 }
-bool Bot_Player::isSoftHand(std::span<const Card> cards) const
+bool BotPlayer::isSoftHand(std::span<const Card> cards) const
 {
     int total = 0;
     bool existe_as = false;
@@ -60,11 +59,19 @@ bool Bot_Player::isSoftHand(std::span<const Card> cards) const
 
     return existe_as && total + 10 <= 21;
 }
-Move Bot_Player::play(const ITable &table, int seat, int hand, const HandState &state, std::span<const Card> dealer_up)
+Move BotPlayer::play(const ITable &table, int seat, int hand, const HandState &state, std::span<const Card> dealer_up)
 {
     Move move{};
     move.action = Action::Hit;
-    const int valor = handValue(state.cards);
+    int valor = 0;
+    for (const Card &card : state.cards)
+    {
+        const int rank = static_cast<int>(card.rank);
+        valor += rank > 10 ? 10 : rank;
+    }
+    const bool soft = isSoftHand(state.cards);
+    if (soft)
+        valor += 10;
     if (dealer_up.empty())
         return {Action::Stand, 0};
 
@@ -86,7 +93,7 @@ Move Bot_Player::play(const ITable &table, int seat, int hand, const HandState &
     }
 
     // SOFT HAND
-    if (isSoftHand(state.cards))
+    if (soft)
     {
         if (valor >= 19 || (valor == 18 && dealer <= 8))
             move.action = Action::Stand;
@@ -120,7 +127,7 @@ Move Bot_Player::play(const ITable &table, int seat, int hand, const HandState &
     return move;
 }
 
-int Bot_Player::countCard(const Card &card) const
+int BotPlayer::countCard(const Card &card) const
 {
     const int rank = static_cast<int>(card.rank);
 
@@ -133,15 +140,15 @@ int Bot_Player::countCard(const Card &card) const
     return 0;
 }
 
-float Bot_Player::getTrueCount(const ITable &table) const
+float BotPlayer::getTrueCount(const ITable &table) const
 {
     const float remaining_decks = table.cardsLeftInShoe() / 52.0f;
     if (remaining_decks <= 0.0f)
         return 0.0f;
-    return running_count / remaining_decks;
+    return running_count_ / remaining_decks;
 }
 
-void Bot_Player::onEvent(const GameEvent &event, const ITable &table)
+void BotPlayer::onEvent(const GameEvent &event, const ITable &table)
 {
     switch (event.type)
     {
@@ -155,19 +162,19 @@ void Bot_Player::onEvent(const GameEvent &event, const ITable &table)
                 HandState hand = table.hand(seat, h);
 
                 for (const Card &card : hand.cards)
-                    running_count += countCard(card);
+                    running_count_ += countCard(card);
             }
         }
         // contar cartas del dealer
         for (const Card &card : table.dealerUpCards())
-            running_count += countCard(card);
+            running_count_ += countCard(card);
         break;
     }
 
     // reiniciar en shuffle
     case EventType::Shuffle:
     {
-        running_count = 0;
+        running_count_ = 0;
         break;
     }
 

@@ -1,3 +1,6 @@
+/** @file hand_value.hpp
+ * @brief Hand scoring for the model and view.
+ */
 #pragma once
 #ifndef HAND_VALUE_H
 #define HAND_VALUE_H
@@ -5,6 +8,16 @@
 #include "blackjack/card.hpp"
 namespace blackjack
 {
+    /**
+     * @brief Calculates the total value of a Blackjack hand.
+     *
+     * Aces initially count as eleven and are reduced to one
+     * whenever the total exceeds twenty-one. Face cards count
+     * as ten.
+     *
+     * @param cards Cards belonging to the hand.
+     * @return The calculated value of the hand.
+     */
     inline int handValue(std::span<const Card> cards)
     {
         int total = 0;

@@ -1,20 +1,23 @@
+/** @file game_Phases.hpp
+ * @brief States of the game controller.
+ */
 #pragma once
 #ifndef GAME_PHASES_H
 #define GAME_PHASES_H
-using namespace blackjack;
 namespace blackjack
 {
-    enum class Game_Phases
+    /** @brief States of the game controller. */
+    enum class GamePhases
     {
-        APUESTAS,
-        REPARTO,
-        JUEGO,
-        DEALER,
-        LIQUIDAR_APUESTAS,
-        SEGURO,
-        MENU,
-        PREMENU,
-        FINAL_SCORE
+        kBETTING,
+        kDEALING,
+        kGAME,
+        kDEALER,
+        kSETTLE_BETS,
+        kINSURANCE,
+        kMENU,
+        kPREMENU,
+        kFINAL_SCORE
     };
 } // namespace blackjack
 

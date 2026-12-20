@@ -1,3 +1,6 @@
 @echo off
-rem Generates build\Blackjack.sln for Visual Studio.
-"%~dp0tools\premake\windows\premake5.exe" --file="%~dp0premake5.lua" vs2026
+setlocal
+set "version=%~1"
+if not defined version set "version=vs2026"
+"%~dp0tools\premake\windows\premake5.exe" --file="%~dp0premake5.lua" "%version%"
+exit /b %errorlevel%

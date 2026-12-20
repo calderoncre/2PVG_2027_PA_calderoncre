@@ -1,31 +1,55 @@
+/** @file human_player.hpp
+ * @brief Human decisions stored between frames.
+ */
 #pragma once
 #ifndef HUMAN_PLAYER_H
 #define HUMAN_PLAYER_H
 #include "blackjack/Iplayer.hpp"
 namespace blackjack
 {
-    class Human_Player : public IPlayer
+    /**
+     * @brief Represents a human player at the Blackjack table.
+     *
+     * Stores the decisions received from the graphical interface
+     * and provides them through the common player interface.
+     */
+    class HumanPlayer : public IPlayer
     {
     private:
-        Move wanted_move;
-        int wanted_bet;
-        Answer wanted_insurance;
+        Move wanted_move; ///< Pending action.
+        int wanted_bet; ///< Pending wager.
+        Answer wanted_insurance; ///< Pending insurance decision.
 
     public:
-        Human_Player() : wanted_move{}
+        /** @brief Starts with no pending decisions. */
+        HumanPlayer() : wanted_move{}
         {
             wanted_move.action = Action::None;
             wanted_move.amount = 1;
             wanted_bet = kBetPending;
             wanted_insurance = Answer::None;
         };
-        ~Human_Player() = default;
+        /** @brief Releases the player state. */
+        ~HumanPlayer() = default;
 
+        /**
+         * @brief Stores the next move.
+         * @param movimiento Move selected by the human player.
+         */
         void setMove(Move movimiento);
+        /**
+         * @brief Stores the next wager.
+         * @param cantidad Number of chips selected.
+         */
         void setBet(int cantidad);
+        /**
+         * @brief Stores the insurance decision.
+         * @param respuesta Decision on insurance.
+         */
         void setInsurance(Answer respuesta);
 
-        /** @return Display name; stays valid while the player exists. */
+        /** @brief Identifies the human player.
+         * @return Display name; stays valid while the player exists. */
         const char *name() const override;
         /**
          * @brief Asks for the bet of a new round (R7).

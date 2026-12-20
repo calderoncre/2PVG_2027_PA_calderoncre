@@ -1,14 +1,18 @@
+/** @file sound_types.hpp
+ * @brief Sound effects and music used by the view.
+ */
 #pragma once
+/** @brief Sound effects and music used by the view. */
 enum class SoundType
 {
-    CHIPS,
-    HIT,
-    DEALER_FINISHED,
-    SHUFFLE,
-    MUSIC,
-    POP,
-    WOHO,
-    EXPLOSION,
-    FINAL_SCORE,
-    COUNT
+    kCHIPS,
+    kHIT,
+    kDEALER_FINISHED,
+    kSHUFFLE,
+    kMUSIC,
+    kPOP,
+    kWOHO,
+    kEXPLOSION,
+    kFINAL_SCORE,
+    kCOUNT
 };

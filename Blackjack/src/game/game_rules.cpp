@@ -1,11 +1,11 @@
 #include "game_rules.hpp"
 #include "hand_value.hpp"
 /** @return Short name shown in the menus. */
-const char *GameRules::name() const { return "s"; }
+const char *GameRules::name() const { return "Classic Blackjack"; }
 
-int GameRules::deckCount() const { return 0; }
+int GameRules::deckCount() const { return 4; }
 
-bool GameRules::spanishDecks() const { return "s"; }
+bool GameRules::spanishDecks() const { return false; }
 
 OpeningCard GameRules::openingDealerCard(int index) const
 {
@@ -22,7 +22,7 @@ bool GameRules::offersInsurance(std::span<const Card> dealer_up) const
     return (dealer_up[0].rank == Rank::Ace);
 }
 
-bool GameRules::dealerPeeks(std::span<const Card> dealer_up) const { return false; }
+bool GameRules::dealerPeeks(std::span<const Card>) const { return false; }
 
 bool canSplit(const HandState &hand, int chips)
 {
@@ -31,7 +31,7 @@ bool canSplit(const HandState &hand, int chips)
     return hand.cards[0].rank == hand.cards[1].rank && chips >= hand.stake;
 }
 
-bool GameRules::isAllowed(const HandState &hand, int chips, int hand_count, Action action) const
+bool GameRules::isAllowed(const HandState &hand, int chips, int, Action action) const
 {
     switch (action)
     {
@@ -52,15 +52,14 @@ bool GameRules::isAllowed(const HandState &hand, int chips, int hand_count, Acti
     return false;
 }
 
-BuyRange GameRules::buyRange(const HandState &hand, int chips,
-                             int min_bet) const { return {}; }
+BuyRange GameRules::buyRange(const HandState &, int, int) const { return {}; }
 
 bool GameRules::endsTurn(const HandState &hand) const
 {
     return handValue(hand.cards) >= 21 || hand.doubled;
 }
 
-int GameRules::surrenderRefund(const HandState &hand) const
+int GameRules::surrenderRefund(const HandState &) const
 {
     return 0;
 }

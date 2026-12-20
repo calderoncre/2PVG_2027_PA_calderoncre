@@ -10,34 +10,37 @@
 
 #include "../game/default_controller.hpp"
 using namespace blackjack;
+namespace
+{
+    class GameWindow
+    {
+    public:
+        GameWindow()
+        {
+            esat::WindowInit(1672, 941);
+            esat::WindowSetMouseVisibility(true);
+        }
+        ~GameWindow() { esat::WindowDestroy(); }
+        GameWindow(const GameWindow &) = delete;
+        GameWindow &operator=(const GameWindow &) = delete;
+    };
+}
+
 namespace esat
 {
     int main(int, char **)
     {
-        // srand(time(NULL));
-        // size of board png
-        esat::WindowInit(1672, 941);
-        esat::WindowSetMouseVisibility(true);
-
+        // Destroy the controller and its sprites before the window.
+        GameWindow window;
+        Controller controller;
+        while (esat::WindowIsOpened() && !esat::IsSpecialKeyDown(esat::kSpecialKey_Escape))
         {
-            // La vista debe liberar sus sprites antes de destruir la ventana.
-            Controller controller;
-
-            while (esat::WindowIsOpened() && !esat::IsSpecialKeyDown(esat::kSpecialKey_Escape))
-            {
-                esat::DrawBegin();
-                esat::DrawClear(0, 0, 0);
-
-                controller.update();
-
-                esat::DrawEnd();
-                esat::WindowFrame();
-            }
+            esat::DrawBegin();
+            esat::DrawClear(0, 0, 0);
+            controller.update();
+            esat::DrawEnd();
+            esat::WindowFrame();
         }
-        // igraphics.ReleaseSprites();
-        esat::WindowDestroy();
-
         return 0;
     }
-
-} // namespace esat
+}
