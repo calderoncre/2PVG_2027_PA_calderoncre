@@ -47,9 +47,6 @@ namespace blackjack
     /** @return Number of seats, from 1 to 7. */
     virtual int seatCount() const = 0;
 
-    virtual int currentSeat() const = 0; // jugador jugando
-    virtual int currentHand() const = 0; // mano pendiente de decision
-
     /**
      * @param seat Seat index.
      * @return Chips the seat owns, not counting bets on the table.
@@ -100,6 +97,9 @@ namespace blackjack
      * @return Amounts accepted by Action::Buy on that hand.
      */
     virtual BuyRange buyRange(int seat, int hand) const = 0;
+
+    virtual int currentSeat() const = 0; // jugador jugando
+    virtual int currentHand() const = 0; // mano pendiente de decision
   };
 
 } // namespace blackjack

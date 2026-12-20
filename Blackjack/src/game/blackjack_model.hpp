@@ -86,7 +86,7 @@ namespace blackjack
                 seats[i].resultado_seguro = 0;
             }
 
-            generator.seed(table_settings.seed);
+            generator.seed(static_cast<unsigned int>(table_settings.seed));
             initDealerCards(4);
         }
         //! ITable

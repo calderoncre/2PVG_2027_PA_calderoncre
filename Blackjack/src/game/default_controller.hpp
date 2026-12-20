@@ -7,9 +7,12 @@
 #include "game_Phases.hpp"
 #include "game_rules.hpp"
 #include "human_player.hpp"
-#include "bot_player.hpp"
+#include "bots/calita_bot.hpp"
 #include "tipo_puesto.hpp"
 #include "resultado_jugador.hpp"
+#include "bots/dumb_bot.hpp"
+#include "bots/smart_bot.hpp"
+
 using namespace blackjack;
 namespace blackjack
 {
@@ -20,13 +23,18 @@ namespace blackjack
         /** @return true once no more rounds will be played. */
         bool isGameOver() const override;
         bool hasBetAt(const int seat) const;
+        bool hayHumanos() const;
+        bool apuestasHumanasValidas() const;
         void limpiarInitialBets();
         void processEvents();
         void crearHumanos();
         void crearBots();
         void crearPuestosVacios();
+        void crearDumbBots();
+        void crearSmartBots();
         void prepararClasificacion();
         void reiniciarPartida();
+        void notifyObservers(const GameEvent &event);
 
         GameRules rules;
         BlackjackModel model{rules};
@@ -41,10 +49,13 @@ namespace blackjack
 
         Puesto puestos[kMaxSeats]{};
         std::vector<Human_Player> humanos;
-        std::vector<Bot_Player> bots;
+        std::vector<Bot_Player> mis_bots;
+        std::vector<bots::DumbBot> dumb_bots;
+        std::vector<bots::SmartBot> smart_bots;
+
         IPlayer *jugadores[kMaxSeats]{};
 
-        Game_Phases showing_phase = Game_Phases::MENU;
+        Game_Phases showing_phase = Game_Phases::PREMENU;
         double inicio_espera = 0.0;
 
     public:

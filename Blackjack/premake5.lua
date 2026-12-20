@@ -19,21 +19,34 @@ workspace "Blackjack"
     optimize "On"
 
 -- Your player, as a library others can link.
-project "player"
-  kind "StaticLib"
-  files { "player/**" }
+function link_bots()
+  includedirs { "deps/bots/include" }
+
+  filter "system:windows"
+    libdirs { "deps/bots/lib/$(PlatformToolset)/%{cfg.buildcfg}" }
+    links { "dumb_bot", "smart_bot", "calita_bot" }
+
+  filter {}
+end
+
+-- project "player"
+--   kind "StaticLib"
+--   targetname "calita_bot"
+--   files { "player/**" }
 
 project "blackjack_console"
   kind "ConsoleApp"
   files { "include/**", "src/game/**", "src/console/**" }
-  links { "player" }
+  -- links { "player" }
+  link_bots()
 
 project "blackjack_esat"
   kind "ConsoleApp"
   debugdir (_MAIN_SCRIPT_DIR)
   files { "include/**", "src/game/**", "src/esat/**" }
   includedirs { "deps/esat/include" }
-  links { "player" }
+  -- links { "player" }
+  link_bots()
 
   filter "system:windows"
     libdirs { "deps/esat/lib/win_x64" }

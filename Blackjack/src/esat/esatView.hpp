@@ -9,6 +9,13 @@
 #include "blackjack/card.hpp"
 #include "../game/tipo_puesto.hpp"
 #include "../game/resultado_jugador.hpp"
+#include <esat_extra/soloud/soloud.h>
+#include <esat_extra/soloud/soloud_wav.h>
+#include "sound_types.hpp"
+// solucion fede al error de compilacion
+#ifdef DrawText
+#undef DrawText
+#endif
 using namespace blackjack;
 namespace blackjack
 {
@@ -17,10 +24,11 @@ namespace blackjack
     public:
         EsatView() : selected_chip{-1}, selected_player_spot{-1}, puede_repartir{false}, turn{0},
                      action_Selected{Action::None}, backside_card_sprite{nullptr}, background_card_sprite{nullptr},
-                     popup_panel{nullptr}, in_insurance_menu{false}, insurance_answer{Answer::None}, seted_players{0}, seted_bots{0}, seted_rounds{20}, menu_setted_right{false}
+                     popup_panel{nullptr}, in_insurance_menu{false}, insurance_answer{Answer::None}, seted_players{0}, seted_bots{0}, seted_dumb_bots{0}, seted_smart_bots{0}, seted_rounds{20}, menu_setted_right{false}
         {
             setEsatText();
             LoadSprites();
+            loadSounds();
             setSpotPositions();
 
             win_width = static_cast<float>(esat::WindowWidth());
@@ -46,6 +54,7 @@ namespace blackjack
         }
         ~EsatView()
         {
+            canal.deinit();
             ReleaseSprites();
         };
         int getSelectedChip() const;
@@ -57,11 +66,15 @@ namespace blackjack
         int getPlayers_SettedOnMENU() const;
         int getBotsSettedOnMENU() const;
         int getRoundsSettedMENU() const;
+        int getDumbBotsSettedonMENU() const;
+        int getSmartBotsSettedonMENU() const;
+        void printRounds(int ronda_actual, int rondas_totales) const;
 
         void printMENU() const;
         void printAPUESTAS(const int *bets) const;
         void printREPARTOS(const ITable &table) const;
         void printJUEGO(const ITable &table) const;
+        void printPREMENU() const;
         void printFINAL_SCORE(std::vector<ResultadoJugador> clasificaciones) const;
         void updateMENU();
         void updateAPUESTAS();
@@ -91,7 +104,7 @@ namespace blackjack
         esat::SpriteHandle card_animation_frames[4][4][8]{};
         esat::SpriteHandle button_sprites[8]{};
         esat::SpriteHandle chips_sprites[n_chips_types]{};
-        esat::SpriteHandle fichas_referencia_PB[2]{};
+        esat::SpriteHandle fichas_referencia_PB[4]{};
         esat::SpriteHandle sprites_fireworks[3][9]{};
         esat::SpriteHandle sprite_sheet[4]{};
         esat::SpriteHandle sprite_explosion[9]{};
@@ -105,6 +118,8 @@ namespace blackjack
 
         int seted_players;
         int seted_bots;
+        int seted_dumb_bots;
+        int seted_smart_bots;
         int seted_rounds;
         esat::SpriteHandle chip_stack_sprite = nullptr;
         esat::Vec2 spot_pos[7]{};
@@ -130,6 +145,11 @@ namespace blackjack
         bool fireworks_active[7] = {};
         double fireworks_start[7] = {};
 
+        //! Soloud audio
+        SoLoud::Soloud canal;
+        SoLoud::Wav sounds[static_cast<int>(SoundType::COUNT)];
+        bool audio_ready = false;
+
         void drawChipStacks(const int *bets) const;
         void drawChipStacks(const ITable &table) const;
         void drawInsuranceChipStacks(int seat, int importe) const;
@@ -144,12 +164,16 @@ namespace blackjack
         const char *value_to_char(blackjack::Rank valor) const;
         const char *suit_to_char(blackjack::Suit suit) const;
         void drawTipoPuestos() const;
+        // sonido
+        void loadSounds();
+        void playSound(SoundType type, float volume = 1.0f);
+        SoLoud::Wav &getSound(SoundType type);
 
         void LoadSprites();
         void ReleaseSprites();
         void setEsatText();
         Move getInputReturnMove();
-        Answer getInputReturnAnswer() const;
+        Answer getInputReturnAnswer();
         esat::SpriteHandle getSpriteFromCard(Card card);
         void setSpotPositions();
         void drawAnimationOnce(const esat::SpriteHandle *frames, float x, float y, double start_time);

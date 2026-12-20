@@ -48,6 +48,7 @@ void Controller::prepararClasificacion()
             continue;
         ResultadoJugador resultado{};
         resultado.seat = seat;
+        resultado.nombre = jugadores[seat]->name();
         resultado.fichas = model.chips(seat);
         resultado.ronda_eliminacion = ronda_eliminacion[seat];
         clasificacion.push_back(resultado);
@@ -76,6 +77,13 @@ void Controller::prepararClasificacion()
     }
 }
 
+void Controller::notifyObservers(const GameEvent &event)
+{
+    vista.onEvent(event, model);
+    for (Bot_Player &bot : mis_bots)
+        bot.onEvent(event, model);
+}
+
 bool haPasadoTiempo(double inicio_espera, double duracion_espera)
 {
     return esat::Time() - inicio_espera >= duracion_espera;
@@ -94,24 +102,62 @@ void Controller::crearHumanos()
     }
 }
 
+void Controller::crearDumbBots()
+{
+    int cantidad_mis_bots = vista.getBotsSettedOnMENU();
+    int cantidad_players = vista.getPlayers_SettedOnMENU();
+    int cantidad_dumb_bots = vista.getDumbBotsSettedonMENU();
+
+    if (cantidad_mis_bots + cantidad_players + cantidad_dumb_bots > kMaxSeats)
+        return;
+    dumb_bots.resize(cantidad_dumb_bots);
+
+    for (int i = 0; i < cantidad_dumb_bots; i++)
+    {
+        int seat = cantidad_mis_bots + cantidad_players + i;
+        puestos[seat] = Puesto::Dumb_bot;
+        jugadores[seat] = &dumb_bots[i];
+        vista.setPuestoTipo(seat, puestos[seat]);
+    }
+}
+void Controller::crearSmartBots()
+{
+    const int cantidad_smart_bots = vista.getSmartBotsSettedonMENU();
+    const int primer_puesto = static_cast<int>(humanos.size() + mis_bots.size() + dumb_bots.size());
+    if (primer_puesto + cantidad_smart_bots > kMaxSeats)
+        return;
+    smart_bots.resize(cantidad_smart_bots);
+
+    for (int i = 0; i < cantidad_smart_bots; ++i)
+    {
+        int seat = primer_puesto + i;
+        puestos[seat] = Puesto::Smart_bot;
+        jugadores[seat] = &smart_bots[i];
+        vista.setPuestoTipo(seat, puestos[seat]);
+    }
+}
+
 void Controller::crearBots()
 {
     int cantidad_bots = vista.getBotsSettedOnMENU();
     int cantidad_players = vista.getPlayers_SettedOnMENU();
 
-    bots.resize(cantidad_bots);
+    mis_bots.resize(cantidad_bots);
     for (int i = 0; i < cantidad_bots; ++i)
     {
         int seat = cantidad_players + i;
         puestos[seat] = Puesto::Bot;
-        jugadores[seat] = &bots[i];
+
+        jugadores[seat] = &mis_bots[i];
+
         vista.setPuestoTipo(seat, puestos[seat]);
     }
 }
 
 void Controller::crearPuestosVacios()
 {
-    int total_jugadores = vista.getPlayers_SettedOnMENU() + vista.getBotsSettedOnMENU();
+    int total_jugadores = static_cast<int>(humanos.size() + mis_bots.size() + dumb_bots.size() + smart_bots.size());
+
     for (int i = total_jugadores; i < kMaxSeats; ++i)
     {
         puestos[i] = Puesto::Empty;
@@ -126,6 +172,9 @@ void Controller::processEvents()
 
     while (model.popEvent(&model_event)) //! popEvent
     {
+        // evitar los sonidos en la pantalla score
+        if (showing_phase == Game_Phases::FINAL_SCORE)
+            continue;
         switch (model_event.type)
         {
         case ModelEventType::HandBust:
@@ -153,10 +202,39 @@ void Controller::processEvents()
     }
 }
 
+bool Controller::hayHumanos() const
+{
+    for (int seat = 0; seat < kMaxSeats; ++seat)
+    {
+        if (puestos[seat] == Puesto::Human)
+            return true;
+    }
+
+    return false;
+}
+bool Controller::apuestasHumanasValidas() const
+{
+    for (int seat = 0; seat < kMaxSeats; ++seat)
+    {
+        if (puestos[seat] != Puesto::Human)
+            continue;
+
+        if (bets[seat] % 2 != 0 || !hasBetAt(seat))
+            return false;
+    }
+
+    return true;
+}
+
 void Controller::update()
 {
     switch (showing_phase)
     {
+    case Game_Phases::PREMENU:
+        vista.printPREMENU();
+        if (haPasadoTiempo(inicio_espera, 4000.0))
+            showing_phase = Game_Phases::MENU;
+        break;
     case Game_Phases::MENU:
         vista.printMENU();
         vista.updateMENU();
@@ -165,6 +243,8 @@ void Controller::update()
             rondas_totales = vista.getRoundsSettedMENU();
             crearHumanos();
             crearBots();
+            crearDumbBots();
+            crearSmartBots();
             crearPuestosVacios();
             for (int i = 0; i < kMaxSeats; ++i)
                 model.configurarPuesto(i, puestos[i] != Puesto::Empty);
@@ -177,15 +257,22 @@ void Controller::update()
                     tipo = "Human";
                 else if (puestos[seat] == Puesto::Bot)
                     tipo = "Bot";
+                else if (puestos[seat] == Puesto::Dumb_bot)
+                    tipo = "Dumb_bot";
+                else if (puestos[seat] == Puesto::Dumb_bot)
+                    tipo = "Smart-bot";
 
                 printf("Puesto %d | %s | direccion: %p\n",
                        seat, tipo, static_cast<void *>(jugadores[seat]));
             }
             for (int i = 0; i < static_cast<int>(humanos.size()); ++i)
                 printf("humanos[%d]: %p\n", i, static_cast<void *>(&humanos[i]));
-
-            for (int i = 0; i < static_cast<int>(bots.size()); ++i)
-                printf("bots[%d]: %p\n", i, static_cast<void *>(&bots[i]));
+            for (int i = 0; i < static_cast<int>(mis_bots.size()); ++i)
+                printf("bots[%d]: %p\n", i, static_cast<void *>(&mis_bots[i]));
+            for (int i = 0; i < static_cast<int>(dumb_bots.size()); ++i)
+                printf("dumb_bots[%d]: %p\n", i, static_cast<void *>(&dumb_bots[i]));
+            for (int i = 0; i < static_cast<int>(smart_bots.size()); ++i)
+                printf("dumb_bots[%d]: %p\n", i, static_cast<void *>(&smart_bots[i]));
 
             showing_phase = Game_Phases::APUESTAS;
         }
@@ -195,15 +282,6 @@ void Controller::update()
         model.setRondaLiquidada(false);
         vista.printAPUESTAS(bets);
         vista.updateAPUESTAS();
-        bool hay_humanos = false;
-        for (int seat = 0; seat < kMaxSeats; ++seat)
-        {
-            if (puestos[seat] == Puesto::Human)
-            {
-                hay_humanos = true;
-                break;
-            }
-        }
 
         int player_spot = vista.getSelectedPlayerSpot();
         int selected_chip = vista.getSelectedChip();
@@ -214,12 +292,28 @@ void Controller::update()
             const int next_bet = bets[player_spot] + chip_value;
 
             if (next_bet <= model.chips(player_spot) && next_bet <= model.maxBet())
+            {
                 bets[player_spot] = next_bet;
+                GameEvent event{};
+                event.type = EventType::Bet;
+                event.seat = player_spot;
+                event.amount = chip_value;
+
+                vista.onEvent(event, model);
+            }
         }
-        if (vista.get_puede_repartir() || !hay_humanos)
+        if ((vista.get_puede_repartir() && apuestasHumanasValidas()) || !hayHumanos())
         {
             bool apuestas_pares = true;
             bool hay_apuesta_valida = false;
+
+            if (model.comprobarCorte() || model.getMarcarCorte())
+            {
+                GameEvent event{};
+                event.type = EventType::Shuffle;
+                notifyObservers(event);
+            }
+
             for (int seat = 0; seat < kMaxSeats; ++seat)
             {
                 if (puestos[seat] == Puesto::Empty)
@@ -233,6 +327,9 @@ void Controller::update()
                     humano->setBet(bets[seat]);
                 }
                 bets[seat] = jugadores[seat]->bet(model, seat);
+
+                printf("Puesto %d | Nombre: %s | Fichas: %d | Apuesta: %d\n",
+                       seat, jugadores[seat]->name(), model.chips(seat), bets[seat]);
             }
 
             for (int seat = 0; seat < kMaxSeats; ++seat)
@@ -391,10 +488,17 @@ void Controller::update()
         vista.draw(model);
 
         if (!model.playDealer())
+        {
+            GameEvent event;
+            event.type = EventType::DealerReveal;
+            vista.onEvent(event, model);
             showing_phase = Game_Phases::LIQUIDAR_APUESTAS;
+        }
 
         break;
     case Game_Phases::LIQUIDAR_APUESTAS:
+    {
+
         vista.updateJUEGO();
         vista.printJUEGO(model);
         vista.draw(model);
@@ -403,6 +507,13 @@ void Controller::update()
         {
             rondas_actuales++;
             model.settle();
+
+            //! notificar a mis bots para que cuenten
+            GameEvent event{};
+            event.type = EventType::RoundEnd;
+            event.amount = rondas_actuales;
+            notifyObservers(event);
+
             for (int seat = 0; seat < kMaxSeats; ++seat)
             {
                 if (puestos[seat] == Puesto::Empty)
@@ -412,7 +523,7 @@ void Controller::update()
                 {
                     ronda_eliminacion[seat] = rondas_actuales;
                     puestos[seat] = Puesto::Empty;
-                    jugadores[seat] = nullptr;
+                    // jugadores[seat] = nullptr; // con esto romperia el programa en clasificacion
                     vista.setPuestoTipo(seat, Puesto::Empty);
                 }
             }
@@ -422,30 +533,43 @@ void Controller::update()
             inicio_espera = esat::Time();
         }
 
-        if (haPasadoTiempo(inicio_espera, 10.0)) //! TIMER DE ESPERA PRINCIPAL ********
+        const double tiempo_espera = hayHumanos() ? 4000.0 : 5.0;
+        if (haPasadoTiempo(inicio_espera, tiempo_espera)) //! TIMER DE ESPERA PRINCIPAL ********
         {
             if (isGameOver())
             {
                 prepararClasificacion();
+
+                GameEvent event{};
+                event.type = EventType::GameOver;
+                event.amount = rondas_actuales;
+                notifyObservers(event);
+
                 showing_phase = Game_Phases::FINAL_SCORE;
             }
             else
                 showing_phase = Game_Phases::APUESTAS;
         }
         break;
+    }
     case Game_Phases::FINAL_SCORE:
+
         vista.printFINAL_SCORE(clasificacion);
-        if (haPasadoTiempo(inicio_espera, 8000.0))
+        if (haPasadoTiempo(inicio_espera, 7000.0))
         {
             reiniciarPartida(); //! reiniciar datos y valores importantes en la partida, todo lo que haga falta aqui
-            showing_phase = Game_Phases::MENU;
+            showing_phase = Game_Phases::PREMENU;
         }
         break;
     default:
         break;
     }
-    if (showing_phase != Game_Phases::MENU)
+    if (showing_phase != Game_Phases::MENU && showing_phase != Game_Phases::FINAL_SCORE && showing_phase != Game_Phases::PREMENU)
+    {
         vista.printEachPlayerChips(model);
+        const int ronda_visible = model.getRondaLiquidada() ? rondas_actuales : rondas_actuales + 1;
+        vista.printRounds(ronda_visible, rondas_totales);
+    }
     processEvents();
 }
 
@@ -467,7 +591,9 @@ void Controller::reiniciarPartida()
         ronda_eliminacion[i] = 0;
     }
     humanos.clear();
-    bots.clear();
+    mis_bots.clear();
+    dumb_bots.clear();
+    smart_bots.clear();
 
     model.reiniciarPartida();
     vista.reiniciarPartida();

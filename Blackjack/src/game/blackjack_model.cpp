@@ -181,7 +181,6 @@ namespace blackjack
             {
                 ++index;
                 current_playing[index] = seat;
-                printf("current_player index %d:", current_playing[index]);
                 ++n_active_players;
             }
         }
@@ -243,8 +242,9 @@ namespace blackjack
             seats[i].apuesta_seguro = 0;
             seats[i].resultado_seguro = 0;
 
-            if (bets[i] < minBet() || bets[i] > maxBet())
+            if (bets[i] < minBet() || bets[i] > maxBet() || bets[i] % 2 != 0)
                 continue;
+
             if (!substractChips(bets[i], i))
                 continue;
 

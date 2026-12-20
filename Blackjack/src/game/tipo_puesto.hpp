@@ -6,6 +6,8 @@ namespace blackjack
     {
         Empty,
         Human,
-        Bot
+        Bot,
+        Dumb_bot,
+        Smart_bot
     };
 }

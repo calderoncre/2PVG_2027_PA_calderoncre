@@ -43,7 +43,7 @@ bool GameRules::isAllowed(const HandState &hand, int chips, int hand_count, Acti
     case Action::Stand:
         return true;
     case Action::Double:
-        return true;
+        return chips >= hand.bet;
     case Action::Split:
         return (canSplit(hand, chips));
     default:

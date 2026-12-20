@@ -50,6 +50,15 @@ namespace blackjack
     {
         return seted_bots;
     }
+    int EsatView::getDumbBotsSettedonMENU() const
+    {
+        return seted_dumb_bots;
+    }
+    int EsatView::getSmartBotsSettedonMENU() const
+    {
+        return seted_smart_bots;
+    }
+
     int EsatView::getRoundsSettedMENU() const
     {
         return seted_rounds;
@@ -64,6 +73,10 @@ namespace blackjack
                 sprite = fichas_referencia_PB[0];
             else if (tipo_puestos[seat] == Puesto::Bot)
                 sprite = fichas_referencia_PB[1];
+            else if (tipo_puestos[seat] == Puesto::Dumb_bot)
+                sprite = fichas_referencia_PB[2];
+            else if (tipo_puestos[seat] == Puesto::Smart_bot)
+                sprite = fichas_referencia_PB[3];
             else
                 continue;
             float x = spot_pos[seat].x + 130;
@@ -76,6 +89,8 @@ namespace blackjack
     {
         seted_players = 0;
         seted_bots = 0;
+        seted_dumb_bots = 0;
+        seted_smart_bots = 0;
         seted_rounds = 20;
         menu_setted_right = false;
 
@@ -99,6 +114,7 @@ namespace blackjack
             fireworks_active[i] = false;
             fireworks_start[i] = 0.0;
         }
+        playSound(SoundType::MUSIC, 0.15f);
     }
     void EsatView::setSpotPositions()
     {
@@ -148,7 +164,7 @@ namespace blackjack
             action_Selected = getInputReturnMove();
     }
 
-    Answer EsatView::getInputReturnAnswer() const
+    Answer EsatView::getInputReturnAnswer()
     {
         const bool click = esat::MouseButtonDown(0);
         Answer current_answer;
@@ -157,12 +173,14 @@ namespace blackjack
         // TODO button Yes
         if (isMouseInsideRect(button_pos[5], 140, 58) && click)
         {
+            playSound(SoundType::POP, 0.3f);
             current_answer = Answer::Yes;
             printf("boton yes!\n");
             return current_answer;
         }
         if (isMouseInsideRect(button_pos[6], 140, 58) && click)
         {
+            playSound(SoundType::POP, 0.3f);
             current_answer = Answer::No;
             printf("boton no!\n");
             return current_answer;
@@ -182,6 +200,7 @@ namespace blackjack
         if (isMouseInsideRect(button_pos[0], 140, 58) && click)
         {
             current_move.action = Action::Split;
+            playSound(SoundType::POP, 0.3f);
             printf("boton split!\n");
             return current_move;
         }
@@ -189,6 +208,7 @@ namespace blackjack
         if (isMouseInsideRect(button_pos[1], 140, 58) && click)
         {
             current_move.action = Action::Double;
+            playSound(SoundType::POP, 0.3f);
             printf("boton double!\n");
             return current_move;
         }
@@ -196,6 +216,7 @@ namespace blackjack
         if (isMouseInsideRect(button_pos[2], 140, 58) && click)
         {
             current_move.action = Action::Hit;
+            playSound(SoundType::HIT);
             printf("boton hit!\n");
             return current_move;
         }
@@ -203,6 +224,7 @@ namespace blackjack
         if (isMouseInsideRect(button_pos[3], 140, 58) && click)
         {
             current_move.action = Action::Stand;
+            playSound(SoundType::POP, 0.3f);
             printf("boton stand!\n");
             return current_move;
         }
@@ -212,14 +234,16 @@ namespace blackjack
     void EsatView::onReadyPressed()
     {
         // si la suma de ambos es mayor que 7 reinicia los valores para que vuelva a elegir
-        if (seted_bots + seted_players > 7)
+        if (seted_bots + seted_players + seted_dumb_bots + seted_smart_bots > 7)
         {
             seted_bots = 0;
             seted_players = 0;
+            seted_dumb_bots = 0;
+            seted_smart_bots = 0;
             menu_setted_right = false;
             //*activar mensaje al jugador
         }
-        else if (seted_bots == 0 && seted_players == 0)
+        else if (seted_bots == 0 && seted_players == 0 && seted_dumb_bots == 0 && seted_smart_bots == 0)
             menu_setted_right = false;
         else
             menu_setted_right = true;
@@ -248,9 +272,9 @@ namespace blackjack
 
             if (click && isMouseInsideRect(pos, 70.0f, 70.0f))
             {
+                playSound(SoundType::POP, 0.3f);
                 selected_chip = i;
                 selected_player_spot = -1;
-                printf("chip: %d\n", selected_chip);
             }
         }
         // repartir button
@@ -260,7 +284,6 @@ namespace blackjack
             selected_chip = -1;
             selected_player_spot = -1;
             puede_repartir = true;
-            printf("Boton pulsado y puede repartir\n");
         }
 
         // TODO players spots in table
@@ -279,8 +302,8 @@ namespace blackjack
 
     void EsatView::printAPUESTAS(const int *bets) const
     {
-        float x = esat::WindowWidth() / 2 - 64;
-        float y = esat::WindowHeight() / 2 - 120;
+        float x = win_width / 2 - 64;
+        float y = win_height / 2 - 120;
         esat::DrawSprite(background_card_sprite, 0, 0);
         drawFloatingCard(backside_card_sprite, x, y, x * 0.03f + y * 0.02f);
         drawFloatingCard(button_sprites[4], button_pos[0].x, button_pos[0].y, button_pos[0].x * 0.2f + button_pos[0].y * 0.3f);
@@ -289,7 +312,7 @@ namespace blackjack
         {
             if (chips_sprites[i] != nullptr)
             {
-                esat::DrawSprite(chips_sprites[i], (esat::WindowWidth() / 2 - 380) + (i * 80) + 50, esat::WindowHeight() - 100); // luego puntero si no pierdo la referencia
+                esat::DrawSprite(chips_sprites[i], (win_width / 2 - 380) + (i * 80) + 50, win_height - 100); // luego puntero si no pierdo la referencia
             }
         }
 
@@ -298,8 +321,8 @@ namespace blackjack
 
     void EsatView::printREPARTOS(const ITable &table) const
     {
-        float x = esat::WindowWidth() / 2 - 64;
-        float y = esat::WindowHeight() / 2 - 120;
+        float x = win_width / 2 - 64;
+        float y = win_height / 2 - 120;
         esat::DrawSprite(background_card_sprite, 0, 0);
         drawFloatingCard(backside_card_sprite, x, y, x * 0.03f + y * 0.02f);
 
@@ -307,8 +330,8 @@ namespace blackjack
     }
     void EsatView::printJUEGO(const ITable &table) const
     {
-        float x = esat::WindowWidth() / 2 - 64;
-        float y = esat::WindowHeight() / 2 - 120;
+        float x = win_width / 2 - 64;
+        float y = win_height / 2 - 120;
         esat::DrawSprite(background_card_sprite, 0, 0);
         drawFloatingCard(backside_card_sprite, x, y, x * 0.03f + y * 0.02f);
 
@@ -325,17 +348,27 @@ namespace blackjack
             drawFloatingCard(button_sprites[i], button_pos[i].x, button_pos[i].y, button_pos[i].x * 0.2f + button_pos[i].y * 0.3f);
         }
     }
+    void EsatView::printPREMENU() const
+    {
+        esat::DrawSprite(background_card_sprite, 0, 0);
+        drawFloatingCard(logo_sprite, menu_elements_pos[0].x - 150, menu_elements_pos[0].y + 100, menu_elements_pos[0].x * 0.03f + menu_elements_pos[0].y * 0.02f);
+    }
     void EsatView::printMENU() const
     {
         // dibujar fondo
         esat::DrawSprite(background_card_sprite, 0, 0);
-        // dibujar logo
-        drawFloatingCard(logo_sprite, menu_elements_pos[0].x, menu_elements_pos[0].y, menu_elements_pos[0].x * 0.03f + menu_elements_pos[0].y * 0.02f);
         // dibujar flechas !! meter en bucle ****
         drawFloatingCard(arrows_menu_sprite[0], menu_elements_pos[1].x + 600, menu_elements_pos[1].y - 70, menu_elements_pos[1].x * 0.03f + menu_elements_pos[1].y * 0.02f);
         drawFloatingCard(arrows_menu_sprite[1], menu_elements_pos[2].x + 1100, menu_elements_pos[1].y - 70, menu_elements_pos[2].x * 0.03f + menu_elements_pos[1].y * 0.02f);
         drawFloatingCard(arrows_menu_sprite[0], menu_elements_pos[1].x + 600, menu_elements_pos[2].y - 70, menu_elements_pos[1].x * 0.03f + menu_elements_pos[2].y * 0.02f);
         drawFloatingCard(arrows_menu_sprite[1], menu_elements_pos[2].x + 1100, menu_elements_pos[2].y - 70, menu_elements_pos[2].x * 0.03f + menu_elements_pos[2].y * 0.02f);
+        // dumbbots arrows
+        drawFloatingCard(arrows_menu_sprite[0], menu_elements_pos[1].x + 600, menu_elements_pos[2].y - 330, menu_elements_pos[1].x * 0.03f + menu_elements_pos[2].y * 0.02f);
+        drawFloatingCard(arrows_menu_sprite[1], menu_elements_pos[2].x + 1100, menu_elements_pos[2].y - 330, menu_elements_pos[2].x * 0.03f + menu_elements_pos[2].y * 0.02f);
+        // smartbots arrows
+        drawFloatingCard(arrows_menu_sprite[0], menu_elements_pos[1].x + 600, menu_elements_pos[2].y - 480, menu_elements_pos[1].x * 0.03f + menu_elements_pos[2].y * 0.02f);
+        drawFloatingCard(arrows_menu_sprite[1], menu_elements_pos[2].x + 1100, menu_elements_pos[2].y - 480, menu_elements_pos[2].x * 0.03f + menu_elements_pos[2].y * 0.02f);
+
         // rondas
         drawFloatingCard(arrows_menu_sprite[0], menu_elements_pos[1].x, menu_elements_pos[2].y + 65, menu_elements_pos[1].x * 0.03f + menu_elements_pos[2].y * 0.02f);
         drawFloatingCard(arrows_menu_sprite[1], menu_elements_pos[2].x + 350.0f, menu_elements_pos[2].y + 65, menu_elements_pos[2].x * 0.03f + menu_elements_pos[2].y * 0.02f);
@@ -344,17 +377,28 @@ namespace blackjack
 
         // boton play
         drawFloatingCard(button_sprites[7], menu_elements_pos[3].x + 250, menu_elements_pos[3].y, menu_elements_pos[3].x * 0.03f + menu_elements_pos[3].y * 0.02f);
-        DrawMyText(menu_elements_pos[1], 45.0f, "CHOOSE NUMBER OF PLAYERS", 255, 255, 255);
-        DrawMyText(menu_elements_pos[2], 45.0f, "CHOOSE NUMBER OF BOTS", 255, 255, 255);
+        DrawMyText({menu_elements_pos[2].x + 250, menu_elements_pos[2].y - 540}, 65.0f, "CHOOSE NUMBER OF: ", 255, 255, 255);
+        DrawMyText(menu_elements_pos[1], 45.0f, "PLAYERS", 69, 123, 157);
+        DrawMyText(menu_elements_pos[2], 45.0f, "CALITA BOTS", 230, 57, 70);
+        DrawMyText({menu_elements_pos[2].x, menu_elements_pos[2].y - 265}, 45.0f, "DUMB BOTS", 255, 95, 10);
+        DrawMyText({menu_elements_pos[2].x, menu_elements_pos[2].y - 400}, 45.0f, "SMART BOTS", 136, 231, 136);
 
         std::string cadena_n_players = std::to_string(seted_players);
         std::string cadena_n_bots = std::to_string(seted_bots);
+        std::string cadena_n_dumb_bots = std::to_string(seted_dumb_bots);
+        std::string cadena_n_smart_bots = std::to_string(seted_smart_bots);
         DrawMyText({menu_elements_pos[1].x + 915, menu_elements_pos[1].y}, 65.0f, cadena_n_players.c_str(), 69, 123, 157);
         DrawMyText({menu_elements_pos[2].x + 915, menu_elements_pos[2].y}, 65.0f, cadena_n_bots.c_str(), 230, 57, 70);
+        DrawMyText({menu_elements_pos[2].x + 915, menu_elements_pos[2].y - 265}, 65.0f, cadena_n_dumb_bots.c_str(), 255, 95, 10);
+        DrawMyText({menu_elements_pos[2].x + 915, menu_elements_pos[2].y - 400}, 65.0f, cadena_n_smart_bots.c_str(), 136, 231, 136);
+    }
+    void EsatView::printRounds(int ronda_actual, int rondas_totales) const
+    {
+        std::string texto = "ROUND " + std::to_string(ronda_actual) + " / " + std::to_string(rondas_totales);
+        DrawMyText({30.0f, 60.0f}, 35.0f, texto.c_str(), 255, 215, 0);
     }
     void EsatView::printFINAL_SCORE(std::vector<ResultadoJugador> clasificaciones) const
     {
-        const std::string char_jugador = "Jugador";
         esat::DrawSprite(background_card_sprite, 0, 0);
         drawFloatingCard(final_score_sprite, menu_elements_pos[0].x, menu_elements_pos[0].y - 50, menu_elements_pos[0].x * 0.03f + menu_elements_pos[0].y * 0.02f);
         DrawMyText({menu_elements_pos[1].x + 400, menu_elements_pos[1].y - 150.0f}, 44.0f, "POSITION", 255, 255, 255);
@@ -366,22 +410,22 @@ namespace blackjack
             float ref_altura = menu_elements_pos[1].y - 50;
             if (i == 0)
             {
-                DrawMyText({menu_elements_pos[1].x + 110, ref_altura + 70 * i}, 44.0f, char_jugador.c_str(), 212, 175, 55);
+                DrawMyText({menu_elements_pos[1].x + 75, ref_altura + 70 * i}, 44.0f, clasificaciones[i].nombre.c_str(), 212, 175, 55);
                 DrawMyText({menu_elements_pos[1].x + 300, ref_altura + 70 * i}, 44.0f, std::to_string(clasificaciones[i].seat).c_str(), 212, 175, 55);
             }
             else if (i == 1)
             {
-                DrawMyText({menu_elements_pos[1].x + 110, ref_altura + 70 * i}, 44.0f, char_jugador.c_str(), 192, 192, 192);
+                DrawMyText({menu_elements_pos[1].x + 75, ref_altura + 70 * i}, 44.0f, clasificaciones[i].nombre.c_str(), 192, 192, 192);
                 DrawMyText({menu_elements_pos[1].x + 300, ref_altura + 70 * i}, 44.0f, std::to_string(clasificaciones[i].seat).c_str(), 192, 192, 192);
             }
             else if (i == 2)
             {
-                DrawMyText({menu_elements_pos[1].x + 110, ref_altura + 70 * i}, 44.0f, char_jugador.c_str(), 205, 127, 50);
+                DrawMyText({menu_elements_pos[1].x + 75, ref_altura + 70 * i}, 44.0f, clasificaciones[i].nombre.c_str(), 205, 127, 50);
                 DrawMyText({menu_elements_pos[1].x + 300, ref_altura + 70 * i}, 44.0f, std::to_string(clasificaciones[i].seat).c_str(), 205, 127, 50);
             }
             else
             {
-                DrawMyText({menu_elements_pos[1].x + 110, ref_altura + 70 * i}, 44.0f, char_jugador.c_str(), 255, 255, 255);
+                DrawMyText({menu_elements_pos[1].x + 75, ref_altura + 70 * i}, 44.0f, clasificaciones[i].nombre.c_str(), 255, 255, 255);
                 DrawMyText({menu_elements_pos[1].x + 300, ref_altura + 70 * i}, 44.0f, std::to_string(clasificaciones[i].seat).c_str(), 255, 255, 255);
             }
             DrawMyText({menu_elements_pos[1].x + 500, ref_altura + 70 * i}, 44.0f, std::to_string(clasificaciones[i].posicion).c_str(), 255, 255, 255);
@@ -393,6 +437,10 @@ namespace blackjack
     {
         if (seted_bots < 0)
             seted_bots = 0;
+        if (seted_dumb_bots < 0)
+            seted_dumb_bots = 0;
+        if (seted_smart_bots < 0)
+            seted_smart_bots = 0;
         if (seted_players < 0)
             seted_players = 0;
         if (seted_rounds <= 0)
@@ -401,23 +449,67 @@ namespace blackjack
         bool click = esat::MouseButtonDown(0);
         // button to set players
         if (isMouseInsideRect({menu_elements_pos[1].x + 600, menu_elements_pos[1].y - 70}, 350, 120) && click)
+        {
             seted_players--;
+            playSound(SoundType::POP, 0.3f);
+        }
         if (isMouseInsideRect({menu_elements_pos[2].x + 1100, menu_elements_pos[1].y - 70}, 350, 120) && click)
+        {
             seted_players++;
+            playSound(SoundType::POP, 0.3f);
+        }
         // buttons to set bots
         if (isMouseInsideRect({menu_elements_pos[1].x + 600, menu_elements_pos[2].y - 70}, 350, 120) && click)
+        {
             seted_bots--;
+            playSound(SoundType::POP, 0.3f);
+        }
         if (isMouseInsideRect({menu_elements_pos[2].x + 1100, menu_elements_pos[2].y - 70}, 350, 120) && click)
+        {
             seted_bots++;
+            playSound(SoundType::POP, 0.3f);
+        }
+
+        // buttons to set dumbbots
+        if (isMouseInsideRect({menu_elements_pos[1].x + 600, menu_elements_pos[2].y - 330}, 350, 120) && click)
+        {
+            seted_dumb_bots--;
+            playSound(SoundType::POP, 0.3f);
+        }
+        if (isMouseInsideRect({menu_elements_pos[1].x + 1100, menu_elements_pos[2].y - 330}, 350, 120) && click)
+        {
+            seted_dumb_bots++;
+            playSound(SoundType::POP, 0.3f);
+        }
+
+        // buttons to set smartbots
+        if (isMouseInsideRect({menu_elements_pos[1].x + 600, menu_elements_pos[2].y - 480}, 350, 120) && click)
+        {
+            seted_smart_bots--;
+            playSound(SoundType::POP, 0.3f);
+        }
+        if (isMouseInsideRect({menu_elements_pos[1].x + 1100, menu_elements_pos[2].y - 480}, 350, 120) && click)
+        {
+            seted_smart_bots++;
+            playSound(SoundType::POP, 0.3f);
+        }
+
         // buttons to set rounds
         if (isMouseInsideRect({menu_elements_pos[1].x, menu_elements_pos[2].y + 65}, 350, 120) && click)
-            seted_rounds -= 10;
+        {
+            seted_rounds -= 20;
+            playSound(SoundType::POP, 0.3f);
+        }
         if (isMouseInsideRect({menu_elements_pos[2].x + 350.0f, menu_elements_pos[2].y + 65}, 350, 120) && click)
-            seted_rounds += 20;
+        {
+            seted_rounds += 100;
+            playSound(SoundType::POP, 0.3f);
+        }
         // BOTON Play
         if (isMouseInsideRect({menu_elements_pos[3].x + 250, menu_elements_pos[3].y}, 280, 116) && click)
         {
             onReadyPressed();
+            playSound(SoundType::POP, 0.3f);
         }
     }
 
@@ -556,8 +648,8 @@ namespace blackjack
 
     bool EsatView::isMouseInsideRect(esat::Vec2 pos, float width, float height) const
     {
-        float mouseX = esat::MousePositionX();
-        float mouseY = esat::MousePositionY();
+        float mouseX = static_cast<float>(esat::MousePositionX());
+        float mouseY = static_cast<float>(esat::MousePositionY());
         return mouseX >= pos.x && mouseX <= pos.x + width && mouseY >= pos.y && mouseY <= pos.y + height;
     }
 
@@ -595,6 +687,7 @@ namespace blackjack
 
     void EsatView::drawChipStacks(const ITable &table) const
     {
+
         for (int seat = 0; seat < table.seatCount(); ++seat)
         {
             for (int h = 0; h < table.handCount(seat); ++h)
@@ -649,6 +742,46 @@ namespace blackjack
         esat::DrawSetTextFont("src/fonts/Nabla/Nabla.ttf");
     }
 
+    //! SONIDO
+    void EsatView::loadSounds()
+    {
+        if (canal.init() != SoLoud::SO_NO_ERROR)
+        {
+            printf("Error initializing SoLoud\n");
+            return;
+        }
+
+        audio_ready = true;
+        canal.setGlobalVolume(0.4f);
+
+        getSound(SoundType::CHIPS).load("src/game/sounds/chips_sound.wav");
+        getSound(SoundType::HIT).load("src/game/sounds/hit_button.wav");
+        getSound(SoundType::DEALER_FINISHED).load("src/game/sounds/reveal_dealer.wav");
+        getSound(SoundType::SHUFFLE).load("src/game/sounds/shuffle_sound.wav");
+        getSound(SoundType::POP).load("src/game/sounds/pop_sound.wav");
+        getSound(SoundType::WOHO).load("src/game/sounds/woho.wav");
+        getSound(SoundType::EXPLOSION).load("src/game/sounds/explosion.wav");
+        getSound(SoundType::FINAL_SCORE).load("src/game/sounds/final_score.wav");
+
+        if (getSound(SoundType::MUSIC).load("src/game/sounds/luigi_song_theme.wav") == 0)
+        {
+            getSound(SoundType::MUSIC).setLooping(true);
+            playSound(SoundType::MUSIC, 0.15f);
+        }
+    }
+    SoLoud::Wav &EsatView::getSound(SoundType type)
+    {
+        return sounds[static_cast<int>(type)];
+    }
+    void EsatView::playSound(SoundType type, float volume)
+    {
+        if (!audio_ready)
+            return;
+
+        canal.play(getSound(type), volume);
+    }
+    //!----------------------------
+
     void EsatView::LoadSprites()
     {
         //! SPRITES FIJOS
@@ -692,6 +825,8 @@ namespace blackjack
         arrows_menu_sprite[1] = esat::SpriteFromFile("src/game/sprites/menu/button_right.png");
         fichas_referencia_PB[0] = esat::SpriteFromFile("src/game/sprites/chip_player.png");
         fichas_referencia_PB[1] = esat::SpriteFromFile("src/game/sprites/chip_bot.png");
+        fichas_referencia_PB[2] = esat::SpriteFromFile("src/game/sprites/chip_dumb_bot.png");
+        fichas_referencia_PB[3] = esat::SpriteFromFile("src/game/sprites/chip_smart_bot.png");
 
         // botones
         button_sprites[0] = esat::SpriteFromFile("src/game/sprites/button_Split.png");
@@ -794,6 +929,11 @@ namespace blackjack
         {
             esat::SpriteRelease(chips_sprites[i]);
             chips_sprites[i] = nullptr;
+        }
+        for (int i = 0; i < 4; ++i)
+        {
+            if (fichas_referencia_PB[i] != nullptr)
+                esat::SpriteRelease(fichas_referencia_PB[i]);
         }
         esat::SpriteRelease(backside_card_sprite);
         esat::SpriteRelease(background_card_sprite);
@@ -959,8 +1099,8 @@ namespace blackjack
                 }
             }
         }
-        float x = esat::WindowWidth() / 2.0f - 64.0f;
-        float y = esat::WindowHeight() / 2.0f - 120.0f;
+        float x = win_width / 2.0f - 64.0f;
+        float y = win_height / 2.0f - 120.0f;
         // cards visibles
         for (const Card &card : table.dealerUpCards())
         {
@@ -1004,8 +1144,10 @@ namespace blackjack
         switch (event.type)
         {
         case EventType::HandBust:
+
             for (int i = 0; i < table.seatCount(); i++)
             {
+                playSound(SoundType::EXPLOSION, 0.32f);
                 const int seat = event.seat;
                 if (!explosion_active[seat])
                 {
@@ -1016,6 +1158,7 @@ namespace blackjack
             }
             break;
         case EventType::RoundStart:
+            playSound(SoundType::SHUFFLE);
             for (int i = 0; i < 7; ++i)
             {
                 explosion_active[i] = false;
@@ -1025,14 +1168,29 @@ namespace blackjack
             break;
         case EventType::OnBlackjack:
         {
+            playSound(SoundType::WOHO, 0.6f);
             const int seat = event.seat;
             if (seat >= 0 && seat < 7)
             {
                 fireworks_start[seat] = esat::Time();
                 fireworks_active[seat] = true;
             }
+            break;
         }
-        break;
+        case EventType::Bet:
+            playSound(SoundType::CHIPS, 0.3f);
+            break;
+        case EventType::DealerReveal:
+            playSound(SoundType::DEALER_FINISHED, 0.65f);
+            break;
+        case EventType::GameOver:
+            if (audio_ready)
+            {
+                canal.stopAll();
+                playSound(SoundType::FINAL_SCORE, 0.4f);
+            }
+            break;
+
         default:
             break;
         }

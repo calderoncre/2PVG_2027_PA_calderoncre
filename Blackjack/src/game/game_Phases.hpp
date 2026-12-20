@@ -13,6 +13,7 @@ namespace blackjack
         LIQUIDAR_APUESTAS,
         SEGURO,
         MENU,
+        PREMENU,
         FINAL_SCORE
     };
 } // namespace blackjack
